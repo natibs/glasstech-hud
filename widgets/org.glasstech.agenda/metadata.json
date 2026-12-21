@@ -1,0 +1,14 @@
+{
+  "KPlugin": {
+    "Id": "org.glasstech.agenda",
+    "Name": "GlassTech Agenda (Google Calendar)",
+    "Description": "View-only list of your upcoming Google Calendar events. Uses read-only access (calendar.readonly).",
+    "Icon": "view-calendar-agenda",
+    "Category": "Date and Time",
+    "Authors": [{ "Name": "Netanel Ben-Shalom" }],
+    "License": "GPL-2.0-or-later",
+    "Version": "1.0"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

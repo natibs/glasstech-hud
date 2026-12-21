@@ -1,0 +1,126 @@
+import QtQuick
+import QtQuick.Layouts
+import org.kde.plasma.plasmoid
+import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.plasma5support as P5Support
+
+// View-only agenda. The only interactive element is the one-time "Connect" button shown before you grant access.
+PlasmoidItem {
+    id: root
+    Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
+    preferredRepresentation: fullRepresentation
+
+    readonly property string helper: "sh -c '\"$HOME/.local/bin/glasstech-gcal\" "
+    property string status: "loading"      // loading | ok | no_client | not_connected | waiting | error
+    property var events: []
+    property string updated: ""
+    property string errorText: ""
+
+    P5Support.DataSource {
+        id: exec
+        engine: "executable"
+        connectedSources: []
+        onNewData: (source, data) => {
+            disconnectSource(source);
+            var txt = (data["stdout"] || "").trim();
+            if (source.indexOf(" fetch") > 0) {
+                try {
+                    var j = JSON.parse(txt.split("\n").pop());
+                    root.status = j.status;
+                    if (j.status === "ok") { root.events = j.events; root.updated = j.updated; }
+                    root.errorText = j.message || "";
+                } catch (e) { root.status = "error"; root.errorText = "helper not found"; }
+            } else if (source.indexOf(" connect") > 0) {
+                root.refresh();
+            }
+        }
+    }
+    function refresh() { exec.connectSource(helper + "fetch 7'"); }
+    function connectGoogle() { root.status = "waiting"; exec.connectSource(helper + "connect'"); }
+    Timer { interval: 10 * 60 * 1000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
+
+    function dayLabel(iso, allDay) {
+        var d = allDay ? new Date(iso + "T00:00:00") : new Date(iso);
+        var t = new Date(); t.setHours(0, 0, 0, 0);
+        var dd = new Date(d); dd.setHours(0, 0, 0, 0);
+        var diff = Math.round((dd - t) / 86400000);
+        if (diff <= 0) return "TODAY";
+        if (diff === 1) return "TOMORROW";
+        return Qt.formatDate(d, "ddd dd").toUpperCase();
+    }
+    function timeLabel(e) {
+        if (e.allDay) return "ALL DAY";
+        return Qt.formatTime(new Date(e.start), "HH:mm");
+    }
+
+    fullRepresentation: Rectangle {
+        id: card
+        Layout.minimumWidth: 260; Layout.minimumHeight: 180
+        Layout.preferredWidth: 340; Layout.preferredHeight: 300
+        readonly property real u: Math.max(0.7, Math.min(width / 340, 1.6))
+        radius: 14 * u
+        color: "transparent"
+        border.width: 0
+
+        Text {
+            id: head
+            x: 20 * card.u; y: 16 * card.u
+            text: "AGENDA  ·  NEXT 7 DAYS"; color: "#b35fe3ff"
+            font.pixelSize: 11 * card.u; font.weight: Font.DemiBold; font.letterSpacing: 3 * card.u
+        }
+
+        // ----- events (view only: no mouse handling at all) -----
+        Column {
+            x: 20 * card.u; y: 44 * card.u; width: parent.width - 40 * card.u
+            spacing: 7 * card.u
+            visible: root.status === "ok"
+            Repeater {
+                model: root.events.slice(0, Math.max(1, Math.floor((card.height - 70 * card.u) / (34 * card.u))))
+                Item {
+                    width: parent.width; height: 27 * card.u
+                    Rectangle { width: 3 * card.u; height: parent.height; radius: 1.5 * card.u; color: modelData.color; opacity: 0.9 }
+                    Text {
+                        x: 12 * card.u; y: 0
+                        text: root.dayLabel(modelData.start, modelData.allDay) + "  " + root.timeLabel(modelData)
+                        color: "#a65fe3ff"; font.family: "monospace"; font.pixelSize: 10 * card.u
+                    }
+                    Text {
+                        x: 12 * card.u; y: 12 * card.u; width: parent.width - 12 * card.u
+                        text: modelData.title; elide: Text.ElideRight
+                        color: "#e8fbff"; font.pixelSize: 13 * card.u
+                    }
+                }
+            }
+            Text {
+                visible: root.events.length === 0
+                text: "NOTHING SCHEDULED"; color: "#805fe3ff"; font.pixelSize: 12 * card.u; font.letterSpacing: 2 * card.u
+            }
+        }
+
+        // ----- not connected yet: the one permission request -----
+        Column {
+            anchors.centerIn: parent
+            width: parent.width - 40 * card.u
+            spacing: 12 * card.u
+            visible: root.status !== "ok"
+            Text {
+                width: parent.width; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
+                color: "#cfeaf5"; font.pixelSize: 12 * card.u
+                text: root.status === "no_client" ? "One-time setup needed: add your Google OAuth client.\nSee README → Google Calendar."
+                    : root.status === "waiting" ? "Waiting for you to approve in the browser…"
+                    : root.status === "error" ? "Couldn't load events. " + root.errorText
+                    : root.status === "loading" ? "Loading…"
+                    : "Show your upcoming Google Calendar events here.\nRead-only: this widget can never change your calendar."
+            }
+            Rectangle {
+                visible: root.status === "not_connected" || root.status === "error"
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: label.implicitWidth + 30 * card.u; height: 34 * card.u; radius: 8 * card.u
+                color: btn.containsMouse ? "#405fe3ff" : "#265fe3ff"
+                border.color: "#995fe3ff"; border.width: 1
+                Text { id: label; anchors.centerIn: parent; text: "CONNECT GOOGLE CALENDAR"; color: "#e8fbff"; font.pixelSize: 11 * card.u; font.weight: Font.DemiBold; font.letterSpacing: 1.5 * card.u }
+                MouseArea { id: btn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.connectGoogle() }
+            }
+        }
+    }
+}

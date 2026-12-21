@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Authors": [{ "Name": "GlassTech" }],
+        "Description": "Companion to GlassTech Light Trace: a spark flies from the pointer to a newly opened window before its outline is traced.",
+        "EnabledByDefault": false,
+        "Id": "glasstech_launchspark",
+        "License": "MIT",
+        "Name": "GlassTech Spark",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "declarativescript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}

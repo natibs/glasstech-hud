@@ -1,0 +1,26 @@
+[Plymouth Theme]
+Name=GlassTech
+Description=GlassTech HUD boot: rotating rings around a glowing core
+ModuleName=two-step
+
+[two-step]
+ImageDir=/usr/share/plymouth/themes/glasstech
+HorizontalAlignment=.5
+VerticalAlignment=.5
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.96
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.82
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x02060c
+BackgroundEndColor=0x02060c
+
+[boot-up]
+UseEndAnimation=false
+
+[shutdown]
+UseEndAnimation=false
+
+[reboot]
+UseEndAnimation=false

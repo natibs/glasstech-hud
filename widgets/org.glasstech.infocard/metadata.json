@@ -1,0 +1,14 @@
+{
+  "KPlugin": {
+    "Id": "org.glasstech.infocard",
+    "Name": "GlassTech Info Card",
+    "Description": "Glass card with weather and a 24h temperature sparkline",
+    "Icon": "weather-clear",
+    "Category": "Environment and Weather",
+    "Authors": [{ "Name": "Netanel Ben-Shalom" }],
+    "License": "GPL-2.0-or-later",
+    "Version": "1.0"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

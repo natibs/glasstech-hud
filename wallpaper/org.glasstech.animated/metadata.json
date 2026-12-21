@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "org.glasstech.animated",
+    "Name": "GlassTech Animated",
+    "Description": "Low-key animated blueprint wallpaper: slow globe spin, breathing glow, light sweep",
+    "Authors": [{ "Name": "Netanel Ben-Shalom" }],
+    "License": "GPL-2.0-or-later",
+    "Version": "1.0"
+  },
+  "KPackageStructure": "Plasma/Wallpaper",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -1,0 +1,14 @@
+{
+  "KPlugin": {
+    "Id": "org.glasstech.netgraph",
+    "Name": "GlassTech Network",
+    "Description": "Live network traffic: download/upload bars for the last half minute",
+    "Icon": "network-wired",
+    "Category": "System Information",
+    "Authors": [{ "Name": "Netanel Ben-Shalom" }],
+    "License": "GPL-2.0-or-later",
+    "Version": "1.0"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

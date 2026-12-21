@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "GlassTech" }],
+        "Category": "Application Launchers",
+        "Description": "A light HUD launcher: search, settings and power.",
+        "Icon": "start-here-kde",
+        "Id": "org.glasstech.launcher",
+        "License": "MIT",
+        "Name": "GlassTech Launcher",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": ["org.kde.plasma.launchermenu"]
+}

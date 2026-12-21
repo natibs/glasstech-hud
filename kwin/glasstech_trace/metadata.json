@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [{ "Name": "GlassTech" }],
+        "Category": "Appearance",
+        "Description": "Windows open with a light trace: corner flash, a beam running around the outline, and a scan line that materialises the window. Closing plays it in reverse.",
+        "EnabledByDefault": false,
+        "Id": "glasstech_trace",
+        "License": "MIT",
+        "Name": "GlassTech Light Trace",
+        "Version": "1.0"
+    },
+    "X-KDE-Ordering": 60,
+    "X-KWin-Exclusive-Category": "toplevel-open-close-animation",
+    "X-Plasma-API": "javascript"
+}
