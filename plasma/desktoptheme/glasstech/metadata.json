@@ -4,7 +4,7 @@
     "Name": "GlassTech",
     "Description": "Frosted navy glass panels and pop-ups with a cyan edge",
     "Authors": [{ "Name": "Netanel Ben-Shalom" }],
-    "License": "GPL-2.0-or-later",
+    "License": "MIT",
     "Version": "1.0"
   },
   "X-Plasma-API-Minimum-Version": "6.0"

@@ -4,7 +4,7 @@
     "Name": "GlassTech Animated",
     "Description": "Low-key animated blueprint wallpaper: slow globe spin, breathing glow, light sweep",
     "Authors": [{ "Name": "Netanel Ben-Shalom" }],
-    "License": "GPL-2.0-or-later",
+    "License": "MIT",
     "Version": "1.0"
   },
   "KPackageStructure": "Plasma/Wallpaper",

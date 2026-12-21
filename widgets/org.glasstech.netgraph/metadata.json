@@ -6,7 +6,7 @@
     "Icon": "network-wired",
     "Category": "System Information",
     "Authors": [{ "Name": "Netanel Ben-Shalom" }],
-    "License": "GPL-2.0-or-later",
+    "License": "MIT",
     "Version": "1.0"
   },
   "KPackageStructure": "Plasma/Applet",

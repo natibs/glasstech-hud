@@ -1,21 +1,48 @@
-# GlassTech desktop theme (KDE Plasma 6)
+# GlassTech — a Raylight-style HUD desktop for KDE Plasma 6
 
-Sci-fi "glass-tech" look: deep navy + cyan, glass panels and window frames, animated blueprint wallpaper,
-HUD widgets, a light-trace window animation and a minimal search launcher.
+Deep navy, cyan light and glass: a sci-fi heads-up-display look for KDE Plasma 6, with an animated
+blueprint wallpaper, a floating HUD taskbar, live HUD widgets, a light-trace window animation, a glass
+window frame with corner brackets and a minimal search launcher. One self-installing wizard sets it all up.
 
-## Install (recommended): the setup wizard
+![GlassTech desktop](docs/desktop.jpg)
+
+▶ **[Watch the 1-minute demo](docs/demo.mp4)**
+
+| Windows with the GlassTech frame | Launcher: search, settings, power |
+|---|---|
+| ![Window frame](docs/window.jpg) | ![Launcher](docs/launcher.jpg) |
+
+## Features
+
+- **Light-trace window animation** — a spark flies from the pointer to the new window, corner brackets flash,
+  a beam runs around the outline and a scan line materialises the window; closing plays it in reverse.
+- **Window frame** (Aurorae) — cyan outline, corner brackets, glow and line-style buttons.
+- **Launcher** — bare search field with live, animated results, a settings button and a power menu
+  (restart, shut down, hibernate). It stretches to the taskbar's width.
+- **HUD widgets** — clock ring, CPU/RAM/GPU gauges, weather card (Open-Meteo, no account),
+  live network traffic and a view-only Google Calendar agenda.
+- **Animated wallpaper**, glass taskbar and pop-ups, Kvantum app style, colour scheme,
+  plus an optional login screen and boot animation.
+- **Setup wizard** — detects the distro, installs missing packages, offers only the parts that work on
+  your system, backs up your current desktop and can restore it later.
+
+## Install
+
+Download `glasstech-setup-<version>.run` from [Releases](../../releases), then, inside a KDE Plasma 6 session:
 
     bash glasstech-setup-1.1.run
 
-Run it from inside a KDE Plasma 6 session. The wizard checks the system, installs missing packages
-(Fedora, Debian/Ubuntu, Arch, openSUSE), lets you pick the parts, asks for your weather city and,
-optionally, a Google Calendar client file, then installs everything with a progress bar. Your current
-settings are backed up first. Afterwards "GlassTech Setup" in the app menu changes parts, updates or
-removes everything (restoring the backup).
+From a clone you can run the wizard directly with `bash setup/wizard.sh`, or build the installer yourself:
+
+    bash tools/make-installer.sh        # writes dist/glasstech-setup-<version>.run
+
+Wizard options:
 
     bash glasstech-setup-1.1.run --yes         install with the default parts, no questions
     bash glasstech-setup-1.1.run --uninstall   remove GlassTech and restore your previous desktop
     bash glasstech-setup-1.1.run --extract D   just unpack the package into folder D
+
+Afterwards "GlassTech Setup" in the app menu changes parts, updates or removes everything.
 
 ## Compatibility
 
@@ -38,7 +65,7 @@ otherwise keeps the standard window animation.
 If an optional KDE module is missing and can't be installed, the installer falls back instead of failing:
 standard launcher instead of the GlassTech one, gauges/network/agenda widgets left out, default fonts.
 
-## Install by hand (from the unpacked folder)
+## Install by hand (from a clone or the unpacked folder)
 
     bash install.sh [--glass-windows] [--keep-panel] [--no-widgets] [--no-trace] [--no-frame] [--system]
     bash uninstall.sh            restores the settings saved by the first install
@@ -111,3 +138,9 @@ Tuning (milliseconds), then toggle the effect off/on or log out and in:
     kwriteconfig6 --file kwinrc --group Effect-glasstech_trace --key Duration 1100
     kwriteconfig6 --file kwinrc --group Script-glasstech_launchspark --key Duration 1100   # keep equal to the line above
     kwriteconfig6 --file kwinrc --group Effect-glasstech_trace --key CloseDuration 480
+
+
+## License
+
+[MIT](LICENSE) © 2026 Netanel Ben-Shalom, except the Kvantum style in `kvantum/GlassTech`, which is based on
+KvFlat from [Kvantum](https://github.com/tsujan/Kvantum) and stays under GPL-3.0 — see [THIRD-PARTY.md](THIRD-PARTY.md).
