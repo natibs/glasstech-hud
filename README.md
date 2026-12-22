@@ -20,7 +20,7 @@ window frame with corner brackets and a minimal search launcher. One self-instal
 - **Launcher** — bare search field with live, animated results, a settings button and a power menu
   (restart, shut down, hibernate). It stretches to the taskbar's width.
 - **HUD widgets** — clock ring, CPU/RAM/GPU gauges, weather card (Open-Meteo, no account),
-  live network traffic and a view-only Google Calendar agenda.
+  live network traffic and a view-only calendar agenda (Google sign-in or any iCal link).
 - **Animated wallpaper**, glass taskbar and pop-ups, Kvantum app style, colour scheme,
   plus an optional login screen and boot animation.
 - **Setup wizard** — detects the distro, installs missing packages, offers only the parts that work on
@@ -30,7 +30,7 @@ window frame with corner brackets and a minimal search launcher. One self-instal
 
 Download `glasstech-setup-<version>.run` from [Releases](../../releases), then, inside a KDE Plasma 6 session:
 
-    bash glasstech-setup-1.1.run
+    bash glasstech-setup-1.2.run
 
 From a clone you can run the wizard directly with `bash setup/wizard.sh`, or build the installer yourself:
 
@@ -38,9 +38,9 @@ From a clone you can run the wizard directly with `bash setup/wizard.sh`, or bui
 
 Wizard options:
 
-    bash glasstech-setup-1.1.run --yes         install with the default parts, no questions
-    bash glasstech-setup-1.1.run --uninstall   remove GlassTech and restore your previous desktop
-    bash glasstech-setup-1.1.run --extract D   just unpack the package into folder D
+    bash glasstech-setup-1.2.run --yes         install with the default parts, no questions
+    bash glasstech-setup-1.2.run --uninstall   remove GlassTech and restore your previous desktop
+    bash glasstech-setup-1.2.run --extract D   just unpack the package into folder D
 
 Afterwards "GlassTech Setup" in the app menu changes parts, updates or removes everything.
 
@@ -86,7 +86,7 @@ Contents
 - kwin/glasstech_trace + glasstech_launchspark   light-trace window open/close animation + flying spark
 - setup/                                   setup wizard + dependency installer
   (weather: Open-Meteo, no account; set your city in the card's settings)
-- widgets/org.glasstech.agenda + bin/glasstech-gcal   view-only Google Calendar agenda (see below)
+- widgets/org.glasstech.agenda + bin/glasstech-gcal   view-only calendar agenda (see below)
 
 Optional: frosted (see-through, blurred) app windows
   bash install.sh --glass-windows
@@ -102,28 +102,35 @@ Troubleshooting
 - Frosted windows disappeared after an update: re-run  bash install.sh --glass-windows
 - Window see-through amount: edit opacityactive / opacityinactive in ~/.config/kwinrulesrc (group glasstech-glass)
 
-Google Calendar agenda (view only)
-----------------------------------
-The agenda widget only ever asks Google for ONE permission: calendar.readonly
-("See and download any calendar you can access"). It can't create, change or delete anything.
-The sign-in key is stored in KDE's wallet (Secret Service). Nothing connects until you click
-"Connect Google Calendar" in the widget.
+## Calendar in the Agenda widget (view only)
 
-One-time setup (about 5 minutes, free) - you need your own Google "OAuth client":
- 1. Open https://console.cloud.google.com/ and create a project (any name, e.g. "GlassTech").
- 2. APIs & Services > Library > search "Google Calendar API" > Enable.
- 3. Google Auth Platform (OAuth consent screen) > Get started:
-      app name "GlassTech", your email as support + developer contact, Audience: External.
-    Data access > Add scope: .../auth/calendar.readonly  (optional, but documents what you ask for).
-    Audience > Test users > add your own Google address.
-    Optional: Audience > "Publish app". In "Testing" mode Google expires the sign-in after 7 days,
-    so you'd have to click Connect again weekly. Publishing a personal app is allowed without review;
-    Google will show an "unverified app" notice on the consent page - that's expected, it's your own app.
- 4. Clients > Create client > Application type "Desktop app" > Create > Download JSON.
- 5. Import it:   glasstech-gcal import-client ~/Downloads/client_secret_XXXX.json
- 6. Click "Connect Google Calendar" in the widget, approve in the browser. Done.
-Disconnect any time:  glasstech-gcal disconnect   (revokes access at Google and deletes the key)
-The widget shows calendars that are ticked in Google Calendar's sidebar, for the next 7 days.
+The widget never changes your calendar. Pick one of two ways, in the setup wizard or from the widget itself:
+
+- **Sign in with Google** — click *Connect Google Calendar*, approve in the browser, done. GlassTech asks for exactly
+  one permission, `calendar.readonly`. Sign-in runs directly between your computer and Google; nothing passes
+  through any GlassTech server (there is none). The sign-in key is kept in your KDE wallet.
+- **Paste a calendar link** — no sign-in at all, and it works with Google, Outlook/Microsoft 365, Apple iCloud,
+  Nextcloud and anything else that publishes an iCal (`.ics`) address. The link is kept in your KDE wallet.
+  - Google: Calendar → Settings → your calendar → *Integrate calendar* → *Secret address in iCal format*
+  - Outlook: Settings → Calendar → *Shared calendars* → *Publish a calendar* → ICS link
+
+Switch or disconnect: right-click the widget → *Disconnect calendar*. From a terminal:
+
+    glasstech-gcal status        # what is connected
+    glasstech-gcal disconnect    # revoke Google access and delete the stored key and link
+
+Privacy policy: [docs/privacy.md](docs/privacy.md).
+
+<details><summary>Advanced: use your own Google OAuth client</summary>
+
+Builds from a plain clone don't include the built-in Google client, so they offer the calendar link only. To use
+Google sign-in there (or to use your own quota), create a client in Google Cloud: enable the Google Calendar API,
+set up the consent screen (scope `.../auth/calendar.readonly`), create an OAuth client of type *Desktop app*,
+download the JSON, then run `glasstech-gcal import-client ~/Downloads/client_secret_XXXX.json`.
+
+To build a release that includes a client, put the JSON at `tools/gcal-client.json` (gitignored) and run
+`bash tools/make-installer.sh`.
+</details>
 
 ## Light-trace window animation
 

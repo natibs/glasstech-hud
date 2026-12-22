@@ -5,7 +5,7 @@
 #   wizard.sh --yes        install with the default choices, no questions
 #   wizard.sh --uninstall  remove GlassTech and restore your previous desktop
 set -uo pipefail
-VERSION="1.1"
+VERSION="1.2"
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PKG="$(cd "$SELF_DIR/.." && pwd)"                       # the glasstech/ folder
 STATE="$HOME/.local/share/glasstech"; mkdir -p "$STATE"
@@ -224,16 +224,6 @@ except Exception: print("", "", "")' <<<"$geo")
   fi
 fi
 
-# Google Calendar (optional)
-GCAL_FILE=""
-if has widgets && [ $AUTO = 0 ] && [ ! -f "$HOME/.config/glasstech/gcal-client.json" ]; then
-  if yesno "Optional: connect the Agenda widget to Google Calendar (read-only)?
-
-This needs a Google OAuth \"Desktop app\" client file (.json) from Google Cloud Console — the README explains how to make one. Choose No to skip; you can do it later."; then
-    GCAL_FILE=$(pickfile) || GCAL_FILE=""
-  fi
-fi
-
 # confirm
 summary="Ready to install GlassTech $VERSION:
   • Core theme"
@@ -280,11 +270,38 @@ if [ $rc = 0 ] && [ -n "$LAT" ]; then
   gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell --method org.kde.PlasmaShell.evaluateScript \
     "var ds=desktops();for(var i=0;i<ds.length;i++){var ws=ds[i].widgets();for(var j=0;j<ws.length;j++)if(ws[j].type=='org.glasstech.infocard'){ws[j].currentConfigGroup=['General'];ws[j].writeConfig('city','$(printf %s "$CITY" | sed "s/'/\\\\'/g")');ws[j].writeConfig('latitude','$LAT');ws[j].writeConfig('longitude','$LON');}}" >/dev/null 2>&1
 fi
-if [ $rc = 0 ] && [ -n "$GCAL_FILE" ] && [ -f "$GCAL_FILE" ]; then
-  "$HOME/.local/bin/glasstech-gcal" import-client "$GCAL_FILE" >> "$LOG" 2>&1 || echo "gcal import failed" >> "$LOG"
-fi
 menu_entry
 p_set 100 "Done"; p_end
+
+# Agenda widget: connect a calendar now (optional, read-only)
+GCAL="$HOME/.local/bin/glasstech-gcal"
+if [ $rc = 0 ] && has widgets && [ $AUTO = 0 ] && [ -x "$GCAL" ] && \
+   ! "$GCAL" status 2>/dev/null | grep -q '"google_connected": true\|"link": true'; then
+  GOOGLE_OK=$("$GCAL" status 2>/dev/null | grep -q '"google_available": true' && echo 1 || echo 0)
+  CAL=""
+  if [ $MODE = kde ]; then
+    if [ "$GOOGLE_OK" = 1 ]; then
+      CAL=$(kdialog --title "$TITLE" --radiolist "Show your calendar in the Agenda widget? (read-only: it can never change anything)" \
+        google "Sign in with Google (opens your browser)" on \
+        link "Paste a calendar link (Google, Outlook, Apple, Nextcloud…)" off \
+        later "Not now (you can connect from the widget later)" off) || CAL=later
+    else
+      CAL=$(kdialog --title "$TITLE" --radiolist "Show your calendar in the Agenda widget? (read-only)" \
+        link "Paste a calendar link (Google, Outlook, Apple, Nextcloud…)" on \
+        later "Not now (you can connect from the widget later)" off) || CAL=later
+    fi
+  else
+    printf '\nShow your calendar in the Agenda widget (read-only)?\n' >&2
+    [ "$GOOGLE_OK" = 1 ] && printf '  g) Sign in with Google\n' >&2
+    printf '  l) Paste a calendar link (iCal)\n  n) Not now\nChoice [n]: ' >&2
+    read -r r; case "$r" in g|G) [ "$GOOGLE_OK" = 1 ] && CAL=google ;; l|L) CAL=link ;; *) CAL=later ;; esac
+  fi
+  case "$CAL" in
+    google) "$GCAL" connect >> "$LOG" 2>&1 || true ;;
+    link) if [ $MODE = kde ]; then "$GCAL" link-dialog >> "$LOG" 2>&1 || true
+          else printf 'Paste the private iCal link and press Enter: ' >&2; "$GCAL" link-set | tee -a "$LOG" || true; fi ;;
+  esac
+fi
 
 if [ $rc != 0 ]; then
   err "Installation stopped with an error. Details are in:

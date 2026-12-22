@@ -28,6 +28,7 @@ missing() {
   [ -d "$Q/org/kde/plasma/plasma5support" ] || echo plasma5support
   command -v secret-tool >/dev/null || echo libsecret
   command -v python3 >/dev/null || echo python3
+  python3 -c "import dateutil" 2>/dev/null || echo dateutil      # repeating events in calendar links
   command -v curl >/dev/null || echo curl
   command -v gdbus >/dev/null || echo gdbus
   fc-list : family 2>/dev/null | grep -qi '^Inter' || echo inter
@@ -66,6 +67,8 @@ pkgnames() {   # $1 = family, $2 = item
     pacman:python3) echo python ;;
     *:python3) echo python3 ;;
     *:curl) echo curl ;;
+    dnf:dateutil) echo python3-dateutil ;; apt:dateutil) echo python3-dateutil ;;
+    pacman:dateutil) echo python-dateutil ;; zypper:dateutil) echo "python3-python-dateutil" ;;
     dnf:gdbus) echo glib2 ;; apt:gdbus) echo libglib2.0-bin ;;
     pacman:gdbus) echo "glib2" ;; zypper:gdbus) echo "glib2-tools" ;;
     dnf:inter) echo rsms-inter-fonts ;;

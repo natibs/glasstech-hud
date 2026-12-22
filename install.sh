@@ -98,8 +98,12 @@ for w in "$HERE"/widgets/*/; do
   else kpackagetool6 -t Plasma/Applet -i "$w" >/dev/null; fi
 done
 
-say "Installing Google Calendar helper (read-only; nothing connects until you click Connect in the widget)"
+say "Installing Google Calendar helper (read-only; nothing connects until you choose a calendar)"
 mkdir -p "$HOME/.local/bin"; cp "$HERE/bin/glasstech-gcal" "$HOME/.local/bin/"; chmod +x "$HOME/.local/bin/glasstech-gcal"
+# built-in Google sign-in client (only in release packages; a plain clone offers the calendar-link option instead)
+if [ -f "$HERE/bin/gcal-client.default.json" ]; then
+  mkdir -p "$HOME/.local/share/glasstech"; install -m 600 "$HERE/bin/gcal-client.default.json" "$HOME/.local/share/glasstech/gcal-client.default.json"
+fi
 if ! command -v secret-tool >/dev/null; then
   if   command -v dnf    >/dev/null; then sudo dnf install -y libsecret >/dev/null || true
   elif command -v apt-get >/dev/null; then sudo apt-get install -y libsecret-tools >/dev/null || true

@@ -33,8 +33,8 @@ gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell --met
 kpackagetool6 -t Plasma/Wallpaper -r org.glasstech.animated >/dev/null 2>&1 || true
 gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell --method org.kde.PlasmaShell.evaluateScript \
   'var ds=desktops();for(var i=0;i<ds.length;i++){var ws=ds[i].widgets();for(var j=0;j<ws.length;j++){if(ws[j].type.indexOf("org.glasstech.")==0)ws[j].remove();}}' >/dev/null 2>&1 || true
-[ -x "$HOME/.local/bin/glasstech-gcal" ] && "$HOME/.local/bin/glasstech-gcal" disconnect >/dev/null 2>&1   # revoke Google access, delete key
-rm -f "$HOME/.local/bin/glasstech-gcal" "$HOME/.config/glasstech/gcal-client.json"
+[ -x "$HOME/.local/bin/glasstech-gcal" ] && "$HOME/.local/bin/glasstech-gcal" disconnect >/dev/null 2>&1   # revoke Google access, delete key and calendar link
+rm -f "$HOME/.local/bin/glasstech-gcal" "$HOME/.config/glasstech/gcal-client.json" "$HOME/.local/share/glasstech/gcal-client.default.json"
 for id in org.glasstech.clockring org.glasstech.sysgauges org.glasstech.infocard org.glasstech.agenda org.glasstech.launcher org.glasstech.netgraph; do kpackagetool6 -t Plasma/Applet -r $id >/dev/null 2>&1 || true; done
 rm -rf "$DATA/wallpapers/GlassTech" "$DATA/plasma/desktoptheme/glasstech" "$CONF/Kvantum/GlassTech" "$DATA/color-schemes/GlassTech.colors"
 say "Removed. Log out and back in to fully reset open apps."

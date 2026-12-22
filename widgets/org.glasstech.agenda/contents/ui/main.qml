@@ -4,14 +4,17 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
 
-// View-only agenda. The only interactive element is the one-time "Connect" button shown before you grant access.
+// View-only agenda. The only interactive elements are the one-time connect buttons shown before a calendar is set up,
+// and "Disconnect calendar" in the right-click menu.
 PlasmoidItem {
     id: root
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     preferredRepresentation: fullRepresentation
 
     readonly property string helper: "sh -c '\"$HOME/.local/bin/glasstech-gcal\" "
-    property string status: "loading"      // loading | ok | no_client | not_connected | waiting | error
+    property string status: "loading"      // loading | ok | not_connected | waiting | error
+    property bool googleAvailable: true     // false when no Google client is installed: only the link option is shown
+    property string source: ""              // google | link
     property var events: []
     property string updated: ""
     property string errorText: ""
@@ -26,17 +29,30 @@ PlasmoidItem {
             if (source.indexOf(" fetch") > 0) {
                 try {
                     var j = JSON.parse(txt.split("\n").pop());
-                    root.status = j.status;
-                    if (j.status === "ok") { root.events = j.events; root.updated = j.updated; }
+                    root.status = j.status === "no_client" ? "not_connected" : j.status;
+                    if (j.google !== undefined) root.googleAvailable = j.google;
+                    if (j.status === "no_client") root.googleAvailable = false;
+                    if (j.status === "ok") { root.events = j.events; root.updated = j.updated; root.source = j.source || ""; }
                     root.errorText = j.message || "";
                 } catch (e) { root.status = "error"; root.errorText = "helper not found"; }
-            } else if (source.indexOf(" connect") > 0) {
-                root.refresh();
+            } else {
+                root.refresh();      // after connect / link-dialog / disconnect
             }
         }
     }
     function refresh() { exec.connectSource(helper + "fetch 7'"); }
     function connectGoogle() { root.status = "waiting"; exec.connectSource(helper + "connect'"); }
+    function useLink() { root.status = "waiting"; exec.connectSource(helper + "link-dialog'"); }
+    function disconnectAll() { root.events = []; root.status = "loading"; exec.connectSource(helper + "disconnect'"); }
+
+    Plasmoid.contextualActions: [
+        PlasmaCore.Action {
+            text: "Disconnect calendar"
+            icon.name: "network-disconnect"
+            enabled: root.status === "ok" || root.status === "error"
+            onTriggered: root.disconnectAll()
+        }
+    ]
     Timer { interval: 10 * 60 * 1000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
 
     function dayLabel(iso, allDay) {
@@ -97,29 +113,41 @@ PlasmoidItem {
             }
         }
 
-        // ----- not connected yet: the one permission request -----
+        // ----- not connected yet: pick a source -----
         Column {
             anchors.centerIn: parent
             width: parent.width - 40 * card.u
-            spacing: 12 * card.u
+            spacing: 10 * card.u
             visible: root.status !== "ok"
             Text {
                 width: parent.width; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
                 color: "#cfeaf5"; font.pixelSize: 12 * card.u
-                text: root.status === "no_client" ? "One-time setup needed: add your Google OAuth client.\nSee README → Google Calendar."
-                    : root.status === "waiting" ? "Waiting for you to approve in the browser…"
+                text: root.status === "waiting" ? "Waiting for you to finish in the browser or dialog…"
                     : root.status === "error" ? "Couldn't load events. " + root.errorText
                     : root.status === "loading" ? "Loading…"
-                    : "Show your upcoming Google Calendar events here.\nRead-only: this widget can never change your calendar."
+                    : "Show your upcoming events here.\nRead-only: this widget can never change your calendar."
             }
-            Rectangle {
-                visible: root.status === "not_connected" || root.status === "error"
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: label.implicitWidth + 30 * card.u; height: 34 * card.u; radius: 8 * card.u
-                color: btn.containsMouse ? "#405fe3ff" : "#265fe3ff"
-                border.color: "#995fe3ff"; border.width: 1
-                Text { id: label; anchors.centerIn: parent; text: "CONNECT GOOGLE CALENDAR"; color: "#e8fbff"; font.pixelSize: 11 * card.u; font.weight: Font.DemiBold; font.letterSpacing: 1.5 * card.u }
-                MouseArea { id: btn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.connectGoogle() }
+            Repeater {
+                model: (root.status === "not_connected" || root.status === "error")
+                       ? (root.googleAvailable ? [["CONNECT GOOGLE CALENDAR", "google"], ["USE A CALENDAR LINK", "link"]]
+                                               : [["USE A CALENDAR LINK", "link"]]) : []
+                Rectangle {
+                    required property var modelData
+                    readonly property bool primary: modelData[1] === "google" || !root.googleAvailable
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: lbl.implicitWidth + 30 * card.u; height: 32 * card.u; radius: 8 * card.u
+                    color: ma.containsMouse ? "#405fe3ff" : (primary ? "#265fe3ff" : "transparent")
+                    border.color: primary ? "#995fe3ff" : "#555fe3ff"; border.width: 1
+                    Text { id: lbl; anchors.centerIn: parent; text: modelData[0]; color: "#e8fbff"; font.pixelSize: 11 * card.u; font.weight: Font.DemiBold; font.letterSpacing: 1.5 * card.u }
+                    MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: modelData[1] === "google" ? root.connectGoogle() : root.useLink() }
+                }
+            }
+            Text {
+                visible: root.status === "not_connected" && root.googleAvailable
+                width: parent.width; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
+                color: "#805fe3ff"; font.pixelSize: 10 * card.u
+                text: "A link works with Google, Outlook, Apple and Nextcloud calendars — no sign-in."
             }
         }
     }
