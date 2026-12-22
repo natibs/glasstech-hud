@@ -30,7 +30,7 @@ window frame with corner brackets and a minimal search launcher. One self-instal
 
 Download `glasstech-setup-<version>.run` from [Releases](../../releases), then, inside a KDE Plasma 6 session:
 
-    bash glasstech-setup-1.2.run
+    bash glasstech-setup-1.3.run
 
 From a clone you can run the wizard directly with `bash setup/wizard.sh`, or build the installer yourself:
 
@@ -38,9 +38,9 @@ From a clone you can run the wizard directly with `bash setup/wizard.sh`, or bui
 
 Wizard options:
 
-    bash glasstech-setup-1.2.run --yes         install with the default parts, no questions
-    bash glasstech-setup-1.2.run --uninstall   remove GlassTech and restore your previous desktop
-    bash glasstech-setup-1.2.run --extract D   just unpack the package into folder D
+    bash glasstech-setup-1.3.run --yes         install with the default parts, no questions
+    bash glasstech-setup-1.3.run --uninstall   remove GlassTech and restore your previous desktop
+    bash glasstech-setup-1.3.run --extract D   just unpack the package into folder D
 
 Afterwards "GlassTech Setup" in the app menu changes parts, updates or removes everything.
 
