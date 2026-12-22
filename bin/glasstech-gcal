@@ -14,6 +14,8 @@ Commands:
   fetch [days]               print upcoming events as JSON (used by the widget)
   status                     print connection state as JSON
   disconnect                 forget everything: revoke Google access, delete the stored key and link
+  storage file|wallet        where the sign-in is kept. "file" is for computers that log in automatically: the KDE
+                             wallet stays locked there, so the calendar would look disconnected after a restart
   import-client <file.json>  advanced: use your own Google OAuth "Desktop app" client instead of the built-in one
 """
 import urllib.error
@@ -26,6 +28,7 @@ CLIENT = os.path.join(CONF, "gcal-client.json")                       # your own
 DEFAULT_CLIENT = os.path.expanduser("~/.local/share/glasstech/gcal-client.default.json")  # shipped with the installer
 LINK_FILE = os.path.join(CONF, "calendar-link")                        # only used if no secret store is available
 TOKEN_FILE = os.path.join(CONF, "gcal-token.json")   # only used if no secret store is available
+FILE_MODE = os.path.join(CONF, "gcal-storage-file")   # exists = keep the sign-in in 0600 files, never ask the wallet
 STATE_FILE = os.path.join(CACHE, "gcal-connect.json")
 SECRET_ATTRS = ["service", "glasstech-gcal", "account", "refresh_token"]
 LINK_ATTRS = ["service", "glasstech-gcal", "account", "ical_url"]
@@ -64,8 +67,12 @@ def load_client():
 
 
 # ---- secret storage: Secret Service (KWallet / ksecretd) when available, else a 0600 file ----
+def _use_wallet():
+    return not os.path.exists(FILE_MODE) and bool(shutil.which("secret-tool"))
+
+
 def _store(attrs, label, value, path, key):
-    if shutil.which("secret-tool"):
+    if _use_wallet():
         p = subprocess.run(["secret-tool", "store", "--label=" + label] + attrs, input=value.encode(), capture_output=True)
         if p.returncode == 0:
             if os.path.exists(path):
@@ -79,7 +86,7 @@ def _store(attrs, label, value, path, key):
 
 
 def _load(attrs, path, key):
-    if shutil.which("secret-tool"):
+    if _use_wallet():
         p = subprocess.run(["secret-tool", "lookup"] + attrs, capture_output=True)
         if p.returncode == 0 and p.stdout.strip():
             return p.stdout.decode().strip()
@@ -89,7 +96,7 @@ def _load(attrs, path, key):
 
 
 def _clear(attrs, path):
-    if shutil.which("secret-tool"):
+    if _use_wallet():
         subprocess.run(["secret-tool", "clear"] + attrs, capture_output=True)
     if os.path.exists(path):
         os.remove(path)
@@ -439,12 +446,44 @@ def cmd_fetch(days=7):
     except Exception as e:
         out({"status": "error", "message": str(e)[:200]})
 
+def cmd_storage(mode):
+    """Move the stored sign-in between the wallet and private files. The old copy goes only after the new one reads back."""
+    if mode not in ("file", "wallet"):
+        out({"status": "error", "message": "Use: storage file | storage wallet"}); return 1
+    if (mode == "file") == os.path.exists(FILE_MODE):
+        out({"status": "ok", "storage": mode, "message": "Already set"}); return 0
+    tok, link = load_token(), load_link()
+    if not tok and not link:
+        out({"status": "error", "message": "No stored sign-in found. Unlock the KDE wallet or connect the calendar first."}); return 1
+    os.makedirs(CONF, exist_ok=True)
+    if mode == "file":
+        open(FILE_MODE, "w").close()
+    else:
+        os.remove(FILE_MODE)
+    where = [store(v) for store, v in ((store_token, tok), (store_link, link)) if v]
+    good = load_token() == tok and load_link() == link and (mode == "file" or "file" not in where)
+    if not good:                       # go back to the previous place; nothing was deleted there
+        if mode == "file":
+            os.remove(FILE_MODE)
+        else:
+            open(FILE_MODE, "w").close()
+            for store, v in ((store_token, tok), (store_link, link)):
+                if v:
+                    store(v)
+        out({"status": "error", "message": "Couldn't move the sign-in; it stays where it was."}); return 1
+    if mode == "file" and shutil.which("secret-tool"):
+        for attrs in (SECRET_ATTRS, LINK_ATTRS):
+            subprocess.run(["secret-tool", "clear"] + attrs, capture_output=True)
+    out({"status": "ok", "storage": mode}); return 0
+
+
 def cmd_status():
     st = {}
     if os.path.exists(STATE_FILE):
         st = json.load(open(STATE_FILE))
     out({"google_available": bool(load_client()), "own_client": os.path.exists(CLIENT),
-         "google_connected": bool(load_token()), "link": bool(load_link()), "last": st, "scope": SCOPE})
+         "google_connected": bool(load_token()), "link": bool(load_link()), "last": st, "scope": SCOPE,
+         "storage": "wallet" if _use_wallet() else "file"})
 
 
 def cmd_disconnect(quiet=False):
@@ -472,6 +511,7 @@ if __name__ == "__main__":
     elif a[0] == "fetch": cmd_fetch(int(a[1]) if len(a) > 1 else 7)
     elif a[0] == "status": cmd_status()
     elif a[0] == "disconnect": cmd_disconnect()
+    elif a[0] == "storage": sys.exit(cmd_storage(a[1] if len(a) > 1 else ""))
     elif a[0] == "link-set": sys.exit(cmd_link_set())
     elif a[0] == "link-dialog": cmd_link_dialog()
     else: print(__doc__)

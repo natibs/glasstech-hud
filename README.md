@@ -119,6 +119,10 @@ Switch or disconnect: right-click the widget → *Disconnect calendar*. From a t
     glasstech-gcal status        # what is connected
     glasstech-gcal disconnect    # revoke Google access and delete the stored key and link
 
+If your computer logs in automatically, the KDE wallet stays locked and the calendar looks disconnected after every
+restart. To keep only the calendar sign-in in a private file instead (readable by your user, not encrypted), unlock the
+wallet once and run `glasstech-gcal storage file`. `glasstech-gcal storage wallet` moves it back.
+
 Privacy policy: [docs/privacy.md](docs/privacy.md).
 
 <details><summary>Advanced: use your own Google OAuth client</summary>
