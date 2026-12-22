@@ -76,7 +76,7 @@ mkdir -p "$DATA/color-schemes"; cp "$HERE/colors/GlassTech.colors" "$DATA/color-
 
 say "Installing wallpapers"
 mkdir -p "$DATA/wallpapers"; rm -rf "$DATA/wallpapers/GlassTech"; cp -r "$HERE/wallpaper/GlassTech" "$DATA/wallpapers/"
-if kpackagetool6 -t Plasma/Wallpaper -l 2>/dev/null | grep -q '^org.glasstech.animated$'; then
+if kpackagetool6 -t Plasma/Wallpaper -l 2>/dev/null | grep '^org.glasstech.animated$' >/dev/null; then
   kpackagetool6 -t Plasma/Wallpaper -u "$HERE/wallpaper/org.glasstech.animated" >/dev/null
 else
   kpackagetool6 -t Plasma/Wallpaper -i "$HERE/wallpaper/org.glasstech.animated" >/dev/null
@@ -94,7 +94,7 @@ rm -rf "$HOME/.cache/plasma_theme_glasstech"* "$HOME/.cache/ksvg-elements"* 2>/d
 say "Installing HUD widgets"
 for w in "$HERE"/widgets/*/; do
   id=$(basename "$w")
-  if kpackagetool6 -t Plasma/Applet -l 2>/dev/null | grep -qx "$id"; then kpackagetool6 -t Plasma/Applet -u "$w" >/dev/null
+  if kpackagetool6 -t Plasma/Applet -l 2>/dev/null | grep -x "$id" >/dev/null; then kpackagetool6 -t Plasma/Applet -u "$w" >/dev/null
   else kpackagetool6 -t Plasma/Applet -i "$w" >/dev/null; fi
 done
 
@@ -132,7 +132,7 @@ dbus-send --session --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure 2>/dev/nu
 
 if [ "$KEEP_PANEL" = 0 ]; then
   say "Setting up the floating HUD taskbar"
-  MONO=$(fc-list : family 2>/dev/null | grep -m1 -oE "^(Noto Sans Mono|JetBrains Mono|DejaVu Sans Mono|Source Code Pro)$" || echo monospace)
+  MONO=$(fc-list : family 2>/dev/null | grep -oE "^(Noto Sans Mono|JetBrains Mono|DejaVu Sans Mono|Source Code Pro)$" | sed -n 1p || true); MONO=${MONO:-monospace}
   L=""; HAVE_FF=0
   for d in org.kde.dolphin org.kde.konsole org.mozilla.firefox firefox systemsettings; do
     if [ "$d" = firefox ] && [ "$HAVE_FF" = 1 ]; then continue; fi
@@ -151,7 +151,7 @@ if [ "$NO_WIDGETS" = 0 ]; then
 fi
 
 # Inter: the concept's typeface (launcher, widgets). Best effort; asks for your password if needed.
-if ! fc-list : family 2>/dev/null | grep -qi '^Inter'; then
+if ! fc-list : family 2>/dev/null | grep -i '^Inter' >/dev/null; then
   say "Installing the Inter font"
   if command -v dnf >/dev/null; then sudo dnf install -y -q rsms-inter-fonts >/dev/null 2>&1
   elif command -v apt-get >/dev/null; then sudo apt-get install -y -qq fonts-inter >/dev/null 2>&1
