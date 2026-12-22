@@ -8,7 +8,7 @@ OUT="$ROOT/dist/glasstech-setup-$VER.run"
 STAGE=$(mktemp -d); trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$STAGE/glasstech" "$ROOT/dist"
 # package everything except repo-only files
-tar -C "$ROOT" --exclude=./.git --exclude=./dist --exclude=./docs --exclude=./tools -cf - . | tar -C "$STAGE/glasstech" -xf -
+tar -C "$ROOT" --exclude=./.git --exclude=./dist --exclude=./docs --exclude=./tools --exclude=__pycache__ -cf - . | tar -C "$STAGE/glasstech" -xf -
 # Built-in Google sign-in client: kept out of git. Put the "Desktop app" client JSON at
 # tools/gcal-client.json (gitignored) or point GLASSTECH_GCAL_CLIENT at it; without it the package
 # still works and offers the calendar-link option only.
