@@ -4,7 +4,7 @@ title: GlassTech — Privacy Policy
 
 # GlassTech privacy policy
 
-_Last updated: 22 December 2026_
+_Last updated: 24 December 2026_
 
 GlassTech is a free, open-source desktop theme for KDE Plasma 6. It runs entirely on your own computer.
 This policy explains what the Agenda widget does with calendar data. The rest of GlassTech handles no personal data.
@@ -24,8 +24,12 @@ information. No sign-in is involved.
 - **Nowhere but your computer.** GlassTech has no server. Your computer talks directly to Google (or to the
   address of your calendar link). The developer never receives, sees or stores your calendar data, your sign-in
   or your link.
-- The Google sign-in key (refresh token) and your calendar link are stored in your desktop's secret store
-  (KDE Wallet / Secret Service). If none is available they are stored in a file readable only by your user.
+- By default, GlassTech saves your Google refresh token or private calendar link in your desktop’s secret
+  store (KDE Wallet / Secret Service). If the secret store is unavailable or cannot save the credential,
+  GlassTech saves it in an unencrypted file under `~/.config/glasstech/` with permissions set to `0600`
+  (only your user account can read and write it under normal Linux permissions).
+- You can also choose this file storage explicitly with `glasstech-gcal storage file`, for example if you
+  log in automatically. Run `glasstech-gcal storage wallet` to switch back to the desktop’s secret store.
 - The events shown are cached in `~/.cache/glasstech/gcal.json` on your computer so the widget can show them
   quickly. They are replaced on every refresh and deleted when you disconnect.
 - No analytics, no tracking, no advertising, and nothing is shared with or sold to anyone.
