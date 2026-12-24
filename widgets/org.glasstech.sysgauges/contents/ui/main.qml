@@ -1,4 +1,5 @@
 import QtQuick
+import "Motion.js" as Motion
 import QtQuick.Layouts
 import QtQuick.Shapes
 import org.kde.plasma.plasmoid
@@ -38,7 +39,7 @@ PlasmoidItem {
                 readonly property real rr: face.r0 - index * face.size * 0.10
                 readonly property var row: root.rows[index]
                 property real sweep: 270 * row.value / 100
-                Behavior on sweep { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }
+                Behavior on sweep { enabled: !Motion.reduced; NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }
                 Shape {
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer

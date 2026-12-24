@@ -30,7 +30,16 @@ window frame with corner brackets and a minimal search launcher. One self-instal
 
 Download `glasstech-setup-<version>.run` from [Releases](../../releases), then, inside a KDE Plasma 6 session:
 
-    bash glasstech-setup-1.3.run
+    bash glasstech-setup-1.3.1.run
+
+On software renderers such as llvmpipe, setup freezes the wallpaper on its first frame
+and skips transitions on the clock, gauges and network bars. Live data still updates.
+On VirGL, setup keeps the globe moving at four frames per second and skips those
+widget transitions. Window effects keep their normal timing.
+To override detection, prefix the install command with `GLASSTECH_REDUCED_MOTION=1`
+for reduced motion or `GLASSTECH_REDUCED_MOTION=0` for full motion. Run setup again
+after changing the graphics backend. For VM acceleration, the host must provide
+a 3D-capable virtual GPU such as VirGL. Setup leaves host settings unchanged.
 
 From a clone you can run the wizard directly with `bash setup/wizard.sh`, or build the installer yourself:
 
@@ -38,9 +47,9 @@ From a clone you can run the wizard directly with `bash setup/wizard.sh`, or bui
 
 Wizard options:
 
-    bash glasstech-setup-1.3.run --yes         install with the default parts, no questions
-    bash glasstech-setup-1.3.run --uninstall   remove GlassTech and restore your previous desktop
-    bash glasstech-setup-1.3.run --extract D   just unpack the package into folder D
+    bash glasstech-setup-1.3.1.run --yes         install with the default parts, no questions
+    bash glasstech-setup-1.3.1.run --uninstall   remove GlassTech and restore your previous desktop
+    bash glasstech-setup-1.3.1.run --extract D   just unpack the package into folder D
 
 Afterwards "GlassTech Setup" in the app menu changes parts, updates or removes everything.
 

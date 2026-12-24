@@ -1,4 +1,5 @@
 import QtQuick
+import "Motion.js" as Motion
 import org.kde.plasma.plasmoid
 
 WallpaperItem {
@@ -170,10 +171,10 @@ WallpaperItem {
         text: "ROT " + ((root.t * root.spin * 57.2958) % 360).toFixed(1) + "°   ALT +0.38   NODES 1,284"
     }
 
-    // one shared ~12 fps clock: plenty for motion this slow, and cheap
+    // Keep the initial globe frame on software renderers.
     Timer {
-        interval: 80
-        running: true
+        interval: Math.max(1, Motion.frameMs)
+        running: Motion.frameMs > 0 && root.visible
         repeat: true
         onTriggered: {
             root.t = (Date.now() - root.startMs) / 1000;

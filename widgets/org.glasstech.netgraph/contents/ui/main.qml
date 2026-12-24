@@ -1,6 +1,7 @@
 // GlassTech Network: real traffic, styled like the HUD readout panels.
 // One bar per second (download, cyan) with upload as a thin white core; auto-scaled.
 import QtQuick
+import "Motion.js" as Motion
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
@@ -98,14 +99,14 @@ PlasmoidItem {
                         height: Math.max(1, chart.height * Math.min(1, parent.dv / root.scaleMax))
                         anchors.bottom: parent.bottom
                         color: parent.newest ? card.wha(0.85) : card.cya(0.45)
-                        Behavior on height { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
+                        Behavior on height { enabled: !Motion.reduced; NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
                     }
                     Rectangle {   // upload (thin core)
                         width: Math.max(1, parent.width * 0.2); x: (parent.width - width) / 2
                         height: parent.uv > 0 ? Math.max(1, chart.height * Math.min(1, parent.uv / root.scaleMax)) : 0
                         anchors.bottom: parent.bottom
                         color: card.wha(0.9)
-                        Behavior on height { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
+                        Behavior on height { enabled: !Motion.reduced; NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
                     }
                 }
             }

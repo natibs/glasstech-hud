@@ -98,6 +98,9 @@ for w in "$HERE"/widgets/*/; do
   else kpackagetool6 -t Plasma/Applet -i "$w" >/dev/null; fi
 done
 
+. "$HERE/setup/motion.sh"
+gt_configure_motion "$DATA"
+
 say "Installing Google Calendar helper (read-only; nothing connects until you choose a calendar)"
 mkdir -p "$HOME/.local/bin"; cp "$HERE/bin/glasstech-gcal" "$HOME/.local/bin/"; chmod +x "$HOME/.local/bin/glasstech-gcal"
 # built-in Google sign-in client (only in release packages; a plain clone offers the calendar-link option instead)

@@ -5,7 +5,7 @@
 #   wizard.sh --yes        install with the default choices, no questions
 #   wizard.sh --uninstall  remove GlassTech and restore your previous desktop
 set -uo pipefail
-VERSION="1.3"
+VERSION="1.3.1"
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PKG="$(cd "$SELF_DIR/.." && pwd)"                       # the glasstech/ folder
 STATE="$HOME/.local/share/glasstech"; mkdir -p "$STATE"

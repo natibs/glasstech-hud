@@ -1,4 +1,5 @@
 import QtQuick
+import "Motion.js" as Motion
 import QtQuick.Layouts
 import QtQuick.Shapes
 import QtQuick.Effects
@@ -49,8 +50,8 @@ PlasmoidItem {
             width: face.size * 0.03; height: width; radius: width / 2; color: "#e8fbff"
             x: face.cx + Math.cos(face.secRad) * face.r * 1.13 - width / 2
             y: face.cy + Math.sin(face.secRad) * face.r * 1.13 - height / 2
-            Behavior on x { enabled: root.now.getSeconds() !== 0; NumberAnimation { duration: 300 } }
-            Behavior on y { enabled: root.now.getSeconds() !== 0; NumberAnimation { duration: 300 } }
+            Behavior on x { enabled: !Motion.reduced && root.now.getSeconds() !== 0; NumberAnimation { duration: 300 } }
+            Behavior on y { enabled: !Motion.reduced && root.now.getSeconds() !== 0; NumberAnimation { duration: 300 } }
         }
         Column {
             anchors.centerIn: parent

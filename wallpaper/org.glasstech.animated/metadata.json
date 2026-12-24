@@ -5,7 +5,7 @@
     "Description": "Low-key animated blueprint wallpaper: slow globe spin, breathing glow, light sweep",
     "Authors": [{ "Name": "Netanel Ben-Shalom" }],
     "License": "MIT",
-    "Version": "1.0"
+    "Version": "1.1"
   },
   "KPackageStructure": "Plasma/Wallpaper",
   "X-Plasma-API-Minimum-Version": "6.0"
