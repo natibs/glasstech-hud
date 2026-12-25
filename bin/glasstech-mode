@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""Switch the installed desktop and follow Plasma color scheme changes."""
+import fcntl
+import os
+from pathlib import Path
+import subprocess as sp
+import sys
+import shutil
+
+# SSH and installer sessions can lack Plasma's inherited global defaults.
+defaults = str(Path.home()/'.config/kdedefaults')
+dirs = os.environ.get('XDG_CONFIG_DIRS') or '/etc/xdg'
+if defaults not in dirs.split(':'):
+    os.environ['XDG_CONFIG_DIRS'] = defaults + ':' + dirs
+
+def read(file, group, key):
+    return sp.check_output(['kreadconfig6','--file',file,'--group',group,'--key',key],text=True).strip()
+
+def write(file, group, key, value):
+    sp.run(['kwriteconfig6','--file',file,'--group',group,'--key',key,value],check=True)
+
+def current():
+    return read('kdeglobals','General','ColorScheme')
+
+def refresh_animation():
+    # KWin caches scripted effect configuration even after KWin.reconfigure.
+    # Only reload active components, preserving the user's disabled effects.
+    def call(path, method, *args):
+        return sp.check_output(['gdbus','call','--session','--dest','org.kde.KWin',
+            '--object-path','/'+path,'--method','org.kde.kwin.'+path+'.'+method,*args],
+            text=True).strip()
+
+    trace = 'glasstech_trace'
+    spark = 'glasstech_launchspark'
+    if call('Effects','isEffectLoaded',trace) == '(true,)':
+        call('Effects','unloadEffect',trace)
+        if call('Effects','loadEffect',trace) != '(true,)':
+            call('Effects','loadEffect','scale')
+            print('Light Trace failed to reload', file=sys.stderr)
+    if call('Scripting','isScriptLoaded',spark) == '(true,)':
+        call('Scripting','unloadScript',spark)
+        call('Scripting','start')
+
+def apply(mode):
+    with (Path(os.environ['XDG_RUNTIME_DIR'])/'glasstech-mode.lock').open('w') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        # Read the triggering setting under the lock so events from our own
+        # writes see the completed switch rather than a half-applied palette.
+        active = read('kdeglobals','KDE','LookAndFeelPackage')
+        if mode=='sync-style':
+            mode = {'glasstech':'dark', 'glasstechlight':'light'}.get(
+                read('plasmarc','Theme','name').lower())
+            if not mode:
+                return
+        elif mode=='sync':
+            schemes = {'GlassTech':'dark','GlassTechLight':'light'}
+            if active in ('org.glasstech.dark.desktop','org.glasstech.light.desktop'):
+                schemes.update(BreezeLight='light', BreezeDark='dark')
+            mode = schemes.get(current())
+            if not mode:
+                return
+        package = 'org.glasstech.' + mode + '.desktop'
+        tool = shutil.which('plasma-apply-lookandfeel')
+        if tool and active != package:
+            # Preserve Plasma's automatic schedule and never reset desktop layout.
+            args = [tool]
+            if '--keep-auto' in sp.check_output([tool,'--help'],text=True):
+                args.append('--keep-auto')
+            sp.run(args + ['--apply',package],check=True)
+        light = mode=='light'
+        theme = 'GlassTechLight' if light else 'GlassTech'
+        icon = 'breeze' if light else 'breeze-dark'
+        frame = '__aurorae__svg__'
+        decoration = read('kwinrc','org.kde.kdecoration2','theme')
+        settings = [
+            ('Kvantum/kvantum.kvconfig','General','theme',theme),
+            ('kdeglobals','General','AccentColor','150,103,21' if light else '95,227,255'),
+            ('kdeglobals','Icons','Theme',icon),
+            # Changing the style key forces existing Qt windows to rebuild their brushes.
+            ('kdeglobals','KDE','widgetStyle','Breeze' if light else 'kvantum'),
+            ('kwinrc','Script-glasstech_launchspark','Light','true' if light else 'false'),
+            ('kwinrc','Effect-glasstech_trace','Light','true' if light else 'false')]
+        if decoration in (frame+'GlassTech',frame+'GlassTechLight'):
+            settings.append(('kwinrc','org.kde.kdecoration2','theme',frame+theme))
+        changed = False
+        for file,group,key,value in settings:
+            if read(file,group,key)!=value:
+                write(file,group,key,value)
+                changed=True
+        if current()!=theme:
+            sp.run(['plasma-apply-colorscheme',theme],check=True)
+            changed=True
+        if read('plasmarc','Theme','name')!=theme.lower():
+            sp.run(['plasma-apply-desktoptheme',theme.lower()],check=True)
+            changed=True
+        if changed:
+            sp.run(['gdbus','call','--session','--dest','org.kde.KWin','--object-path','/KWin',
+                    '--method','org.kde.KWin.reconfigure'],check=True)
+            refresh_animation()
+            sp.run(['dbus-send','--session','--type=signal','/KGlobalSettings',
+                    'org.kde.KGlobalSettings.notifyChange','int32:2','int32:0'])
+            sp.run(['dbus-send','--session','--type=signal','/KGlobalSettings',
+                    'org.kde.KGlobalSettings.notifyChange','int32:4','int32:0'])
+
+def chooser():
+    try:
+        from PyQt6.QtCore import Qt, QTimer, QVariantAnimation, QEasingCurve, QRectF
+        from PyQt6.QtGui import QColor, QPainter, QPen
+        from PyQt6.QtWidgets import QApplication,QDialog,QVBoxLayout,QLabel,QCheckBox,QHBoxLayout
+    except ImportError:
+        while True:
+            result=sp.run(['kdialog','--title','GlassTech','--menu','Appearance','light','Light','dark','Dark'],capture_output=True,text=True)
+            if result.returncode: return
+            apply(result.stdout.strip())
+    app=QApplication([])
+    app.setStyle('Fusion')
+    dialog=QDialog()
+    dialog.setWindowTitle('GlassTech  ·  Appearance')
+    layout=QVBoxLayout(dialog)
+    layout.setContentsMargins(26,24,26,22)
+    layout.setSpacing(16)
+    layout.addWidget(QLabel('G L A S S T E C H     /     1.4'))
+    layout.addWidget(QLabel('<h2>Choose your appearance</h2>'))
+    class ModeSwitch(QCheckBox):
+        def __init__(self):
+            super().__init__()
+            self.position = 0.0
+            self.slide = QVariantAnimation(self)
+            self.slide.setDuration(280)
+            self.slide.setEasingCurve(QEasingCurve.Type.InOutCubic)
+            self.slide.valueChanged.connect(self.move_thumb)
+            self.toggled.connect(self.animate)
+
+        def move_thumb(self, position):
+            self.position = position
+            self.update()
+
+        def animate(self, dark):
+            self.slide.stop()
+            if not self.isVisible():
+                self.move_thumb(float(dark))
+                return
+            self.slide.setStartValue(self.position)
+            self.slide.setEndValue(float(dark))
+            self.slide.start()
+
+        def hitButton(self, pos):
+            return self.rect().contains(pos)
+
+        def paintEvent(self, event):
+            t = self.position
+            def blend(start, end):
+                return QColor(*(round(a + (b-a)*t) for a,b in zip(start,end)))
+            painter = QPainter(self)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            accent = blend((146,101,25), (95,227,255))
+            painter.setPen(QPen(accent, 2 if self.hasFocus() else 1))
+            painter.setBrush(blend((238,228,207), (16,44,64)))
+            painter.drawRoundedRect(2, 2, 72, 32, 16, 16)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(accent)
+            # The leading edge pulls ahead by up to three pixels mid-slide.
+            stretch = 3.0 * 4 * t * (1-t)
+            thumb = QRectF(8 + 38*t - stretch/2, 7 + stretch/6,
+                           22 + stretch, 22 - stretch/3)
+            painter.drawRoundedRect(thumb, thumb.height()/2, thumb.height()/2)
+
+    row = QHBoxLayout()
+    row.setDirection(QHBoxLayout.Direction.LeftToRight)
+    row.setSpacing(16)
+    switch = ModeSwitch()
+    switch.setAccessibleName('Dark mode')
+    switch.setFixedSize(76, 36)
+    switch.setCursor(Qt.CursorShape.PointingHandCursor)
+    left, right = QLabel('LIGHT'), QLabel('DARK')
+    row.addStretch()
+    for widget in (left, switch, right):
+        row.addWidget(widget)
+    row.addStretch()
+    layout.addLayout(row)
+
+    def refresh(dark):
+        bg, fg, accent = ('#081420','#def6ff','#5fe3ff') if dark else ('#f6f3ed','#312d28','#875d1c')
+        dialog.setStyleSheet(f'QDialog,QLabel {{background:{bg}; color:{fg}}}')
+        for label, selected in ((left, not dark), (right, dark)):
+            label.setStyleSheet(f"font-weight:bold; letter-spacing:1px; color:{accent if selected else fg}")
+        switch.setChecked(dark)
+
+    pending = None
+
+    def follow():
+        nonlocal pending
+        if pending is not None:
+            if pending.poll() is None:
+                return
+            pending = None
+            switch.setEnabled(True)
+            timer.setInterval(1000)
+        dark = current() != 'GlassTechLight'
+        if switch.isChecked() != dark:
+            refresh(dark)
+
+    def toggle(dark):
+        nonlocal pending
+        # Keep KDE calls off the GUI thread while the thumb moves.
+        refresh(dark)
+        switch.setEnabled(False)
+        pending = sp.Popen([sys.executable, __file__, 'dark' if dark else 'light'])
+        timer.start(80)
+
+    refresh(current() != 'GlassTechLight')
+    switch.clicked.connect(toggle)
+    timer=QTimer(dialog)
+    timer.timeout.connect(follow)
+    timer.start(1000)
+    dialog.exec()
+
+if __name__=='__main__':
+    if len(sys.argv)==1: chooser()
+    elif sys.argv[1] in ('dark','light','sync','sync-style'): apply(sys.argv[1])
+    else: sys.exit('Usage: glasstech-mode [light|dark|sync|sync-style]')

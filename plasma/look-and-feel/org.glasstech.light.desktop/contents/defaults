@@ -1,0 +1,11 @@
+[kdeglobals][General]
+ColorScheme=GlassTechLight
+
+[kdeglobals][Icons]
+Theme=breeze
+
+[kdeglobals][KDE]
+widgetStyle=Breeze
+
+[plasmarc][Theme]
+name=glasstechlight

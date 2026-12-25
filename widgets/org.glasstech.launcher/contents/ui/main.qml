@@ -12,12 +12,14 @@ import org.kde.plasma.plasma5support as P5Support
 
 PlasmoidItem {
     id: root
+    SystemPalette { id: desktopPalette }
+    readonly property bool light: desktopPalette.window.hslLightness > 0.5
 
-    readonly property color cCyan: "#5fe3ff"
-    readonly property color cWhite: "#e8fbff"
+    readonly property color cCyan: (root.light ? "#78500f" : "#5fe3ff")
+    readonly property color cWhite: (root.light ? "#2d2924" : "#e8fbff")
     readonly property string font: "Inter"
-    readonly property string ring: Qt.resolvedUrl("../images/ring.svg")
-    function cy(a) { return Qt.rgba(0.373, 0.89, 1, a); }
+    readonly property string ring: Qt.resolvedUrl(light ? "../images/ring-light.svg" : "../images/ring.svg")
+    function cy(a) { return (root.light ? Qt.rgba(0.46, 0.30, 0.05, a) : Qt.rgba(0.373, 0.89, 1, a)); }
 
     preferredRepresentation: compactRepresentation
     // width of the taskbar this launcher sits in (the panel window); the popup matches it
@@ -77,10 +79,10 @@ PlasmoidItem {
         readonly property bool searching: search.text.length > 0
         readonly property real resultsH: searching ? (30 * u + Math.max(1, list.count) * (itemH + 6 * u)) : 0
         readonly property real powerH: powerMenu.shown ? powerMenu.height + 14 * u : 0
-        readonly property real targetH: Math.min(520 * u, pad * 2 + rowH + Math.max(resultsH, powerH))
+        readonly property real targetH: Math.min(Screen.height - 120 * u, 520 * u, pad * 2 + rowH + Math.max(resultsH, powerH))
 
         // same width as the taskbar (minus the popup's own frame); sensible fallback if unknown
-        readonly property real popupW: root.barWidth > 200 ? Math.max(380 * u, root.barWidth - 2 * frameInset) : 620 * u
+        readonly property real popupW: Math.min(Screen.width - 40 * u, root.barWidth > 200 ? Math.max(380 * u, root.barWidth - 2 * frameInset) : 620 * u)
         readonly property real frameInset: 14.5 * u   // (floating gap 10 + popup frame ~4.5) per side
         Layout.minimumWidth: popupW; Layout.maximumWidth: popupW; Layout.preferredWidth: popupW
         // panel height glides to its target (instant while closed or during the open reveal)
@@ -224,7 +226,7 @@ PlasmoidItem {
                         anchors.verticalCenter: parent.verticalCenter
                         color: root.cWhite
                         font.family: root.font; font.pixelSize: 19 * full.u; font.weight: Font.Normal
-                        selectionColor: root.cCyan; selectedTextColor: "#02060c"
+                        selectionColor: root.cCyan; selectedTextColor: (root.light ? "#fffdf5" : "#02060c")
                         clip: true
                         focus: true
                         cursorDelegate: Rectangle { width: 2; color: root.cCyan

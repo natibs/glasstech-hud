@@ -8,6 +8,10 @@ import org.kde.ksysguard.sensors as Sensors
 
 PlasmoidItem {
     id: root
+    readonly property int hudSlot: 1
+    HudLayout { owner: root }
+    SystemPalette { id: desktopPalette }
+    readonly property bool light: desktopPalette.window.hslLightness > 0.5
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     preferredRepresentation: fullRepresentation
 
@@ -18,9 +22,9 @@ PlasmoidItem {
     readonly property bool hasGpu: gpu.value !== undefined && gpu.name !== ""
     function pct(s) { var v = Number(s.value); return isNaN(v) ? 0 : Math.max(0, Math.min(100, v)); }
     readonly property var rows: [
-        { label: "CPU", value: pct(cpu), color: "#5fe3ff" },
-        { label: "RAM", value: pct(mem), color: "#e8fbff" },
-        { label: hasGpu ? "GPU" : "DISK", value: hasGpu ? pct(gpu) : pct(disk), color: "#5fe3ff" }
+        { label: "CPU", value: pct(cpu), color: (root.light ? "#78500f" : "#5fe3ff") },
+        { label: "RAM", value: pct(mem), color: (root.light ? "#2d2924" : "#e8fbff") },
+        { label: hasGpu ? "GPU" : "DISK", value: hasGpu ? pct(gpu) : pct(disk), color: (root.light ? "#78500f" : "#5fe3ff") }
     ]
 
     fullRepresentation: Item {
@@ -44,11 +48,11 @@ PlasmoidItem {
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {   // track
-                        strokeColor: "#1f5fe3ff"; strokeWidth: face.size * 0.035; fillColor: "transparent"; capStyle: ShapePath.FlatCap
+                        strokeColor: (root.light ? "#1f78500f" : "#1f5fe3ff"); strokeWidth: face.size * 0.035; fillColor: "transparent"; capStyle: ShapePath.FlatCap
                         PathAngleArc { centerX: face.cx; centerY: face.cy; radiusX: rr; radiusY: rr; startAngle: 135; sweepAngle: 270 }
                     }
                     ShapePath {   // glow
-                        strokeColor: Qt.rgba(0.37, 0.89, 1, 0.22); strokeWidth: face.size * 0.05; fillColor: "transparent"; capStyle: ShapePath.FlatCap
+                        strokeColor: (root.light ? Qt.rgba(0.46, 0.30, 0.05, 0.22) : Qt.rgba(0.37, 0.89, 1, 0.22)); strokeWidth: face.size * 0.05; fillColor: "transparent"; capStyle: ShapePath.FlatCap
                         PathAngleArc { centerX: face.cx; centerY: face.cy; radiusX: rr; radiusY: rr; startAngle: 135; sweepAngle: sweep }
                     }
                     ShapePath {   // value
@@ -60,7 +64,7 @@ PlasmoidItem {
         }
         Text {
             x: face.cx - width / 2; y: face.cy - height / 2
-            text: "SYS"; color: "#e8fbff"
+            text: "SYS"; color: (root.light ? "#2d2924" : "#e8fbff")
             font.pixelSize: face.size * 0.08; font.weight: Font.Light; font.letterSpacing: face.size * 0.025
         }
         Column {
@@ -71,8 +75,8 @@ PlasmoidItem {
                 model: root.rows
                 Row {
                     spacing: face.size * 0.03
-                    Text { width: face.size * 0.16; text: modelData.label; color: "#a65fe3ff"; font.family: "monospace"; font.pixelSize: face.size * 0.048; font.weight: Font.DemiBold }
-                    Text { width: face.size * 0.14; horizontalAlignment: Text.AlignRight; text: Math.round(modelData.value) + "%"; color: "#e8fbff"; font.family: "monospace"; font.pixelSize: face.size * 0.048 }
+                    Text { width: face.size * 0.16; text: modelData.label; color: (root.light ? "#e778500f" : "#a65fe3ff"); font.family: "monospace"; font.pixelSize: face.size * 0.048; font.weight: Font.DemiBold }
+                    Text { width: face.size * 0.14; horizontalAlignment: Text.AlignRight; text: Math.round(modelData.value) + "%"; color: (root.light ? "#2d2924" : "#e8fbff"); font.family: "monospace"; font.pixelSize: face.size * 0.048 }
                 }
             }
         }

@@ -6,6 +6,10 @@ import org.kde.plasma.core as PlasmaCore
 
 PlasmoidItem {
     id: root
+    readonly property int hudSlot: 2
+    HudLayout { owner: root }
+    SystemPalette { id: desktopPalette }
+    readonly property bool light: desktopPalette.window.hslLightness > 0.5
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     preferredRepresentation: fullRepresentation
 
@@ -53,9 +57,9 @@ PlasmoidItem {
         color: "transparent"
         border.width: 0
 
-        Text { x: 22 * u; y: 18 * u; text: Plasmoid.configuration.city.toUpperCase(); color: "#b35fe3ff"; font.pixelSize: 12 * u; font.weight: Font.DemiBold; font.letterSpacing: 4 * u }
-        Text { x: 20 * u; y: 36 * u; text: root.temp; color: "#e8fbff"; font.pixelSize: 48 * u; font.weight: Font.ExtraLight }
-        Text { x: 22 * u; y: 104 * u; text: root.condition + (root.wind ? "  ·  " + root.wind : ""); color: "#995fe3ff"; font.pixelSize: 11 * u; font.weight: Font.Medium; font.letterSpacing: 1.2 * u }
+        Text { x: 22 * u; y: 18 * u; text: Plasmoid.configuration.city.toUpperCase(); color: (root.light ? "#f478500f" : "#b35fe3ff"); font.pixelSize: 12 * u; font.weight: Font.DemiBold; font.letterSpacing: 4 * u }
+        Text { x: 20 * u; y: 36 * u; text: root.temp; color: (root.light ? "#2d2924" : "#e8fbff"); font.pixelSize: 48 * u; font.weight: Font.ExtraLight }
+        Text { x: 22 * u; y: 104 * u; text: root.condition + (root.wind ? "  ·  " + root.wind : ""); color: (root.light ? "#da78500f" : "#995fe3ff"); font.pixelSize: 11 * u; font.weight: Font.Medium; font.letterSpacing: 1.2 * u }
 
         // 24h temperature sparkline
         Item {
@@ -68,7 +72,7 @@ PlasmoidItem {
                 preferredRendererType: Shape.CurveRenderer
                 visible: root.spark.length > 1
                 ShapePath {
-                    strokeColor: "#5fe3ff"; strokeWidth: 1.6 * card.u; fillColor: "transparent"; joinStyle: ShapePath.RoundJoin
+                    strokeColor: (root.light ? "#78500f" : "#5fe3ff"); strokeWidth: 1.6 * card.u; fillColor: "transparent"; joinStyle: ShapePath.RoundJoin
                     PathPolyline {
                         path: {
                             var pts = [], n = root.spark.length, span = Math.max(1, sp.hi - sp.lo);
@@ -78,7 +82,7 @@ PlasmoidItem {
                     }
                 }
             }
-            Text { anchors.right: parent.right; anchors.top: parent.bottom; anchors.topMargin: 2 * card.u; text: "NEXT 24H  " + Math.round(sp.lo) + "°/" + Math.round(sp.hi) + "°"; color: "#805fe3ff"; font.family: "monospace"; font.pixelSize: 9 * card.u; visible: root.spark.length > 1 }
+            Text { anchors.right: parent.right; anchors.top: parent.bottom; anchors.topMargin: 2 * card.u; text: "NEXT 24H  " + Math.round(sp.lo) + "°/" + Math.round(sp.hi) + "°"; color: (root.light ? "#c178500f" : "#805fe3ff"); font.family: "monospace"; font.pixelSize: 9 * card.u; visible: root.spark.length > 1 }
         }
     }
 }

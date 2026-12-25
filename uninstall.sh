@@ -13,6 +13,25 @@ remove_glass(){
 }
 if [ "${1:-}" = "--glass-windows-only" ]; then remove_glass; echo "[glasstech] Frosted windows turned off (the compiled plugin stays installed; remove with: sudo make -C ~/.local/share/glasstech/src/better-blur-dx/build uninstall)"; exit 0; fi
 DATA="$HOME/.local/share"; CONF="$HOME/.config"
+systemctl --user disable --now glasstech-{mode,style}.path 2>/dev/null || true
+systemctl --user stop glasstech-{mode,style}.service 2>/dev/null || true
+rm -f "$CONF"/systemd/user/glasstech-{mode,style}.{path,service} "$HOME/.local/bin/glasstech-mode" "$DATA/applications/glasstech-mode.desktop" "$DATA/color-schemes/GlassTechLight.colors"
+rm -rf "$DATA/plasma/desktoptheme/glasstechlight" "$DATA/aurorae/themes/GlassTechLight" "$CONF/Kvantum/GlassTechLight"
+systemctl --user daemon-reload
+previous="$DATA/glasstech/previous-global"
+if [ -f "$previous" ]; then
+  case "$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)" in
+    org.glasstech.*) plasma-apply-lookandfeel --apply "$(cat "$previous")" || plasma-apply-lookandfeel --apply org.kde.breeze.desktop ;;
+  esac
+  for mode in Light Dark; do
+    key="Default${mode}LookAndFeel"
+    if [ "$(kreadconfig6 --file kdeglobals --group KDE --key "$key")" = "org.glasstech.${mode,,}.desktop" ]; then
+      kwriteconfig6 --notify --file kdeglobals --group KDE --key "$key" --delete
+    fi
+  done
+  rm -f "$previous"
+fi
+rm -rf "$DATA"/plasma/look-and-feel/org.glasstech.{dark,light}.desktop
 remove_glass
 bash "$(dirname "$0")/addons/light-trace.sh" uninstall
 bash "$(dirname "$0")/addons/window-frame.sh" uninstall

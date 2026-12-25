@@ -28,6 +28,7 @@ missing() {
   [ -d "$Q/org/kde/plasma/plasma5support" ] || echo plasma5support
   command -v secret-tool >/dev/null || echo libsecret
   command -v python3 >/dev/null || echo python3
+  python3 -c "import PyQt6.QtWidgets" 2>/dev/null || echo pyqt
   python3 -c "import dateutil" 2>/dev/null || echo dateutil      # repeating events in calendar links
   command -v curl >/dev/null || echo curl
   command -v gdbus >/dev/null || echo gdbus
@@ -40,6 +41,8 @@ missing() {
 # dnf against Fedora 45; pacman and zypper against Arch and openSUSE Tumbleweed file/provides indexes.
 pkgnames() {   # $1 = family, $2 = item
   case "$1:$2" in
+    dnf:pyqt) echo python3-pyqt6-base ;; apt:pyqt) echo python3-pyqt6 ;;
+    pacman:pyqt) echo python-pyqt6 ;; zypper:pyqt) echo python3-PyQt6 ;;
     dnf:kvantum) echo kvantum ;;
     apt:kvantum) echo "qt-style-kvantum qt6-style-kvantum" ;;
     pacman:kvantum) echo kvantum ;;

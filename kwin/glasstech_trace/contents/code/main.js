@@ -9,6 +9,7 @@ var SKIP = /(plasmashell|krunner|spectacle|xwaylandvideobridge|org\.kde\.plasma|
 
 var trace = {
     loadConfig: function () {
+        effect.setUniform(trace.shader, "lightMode", effect.readConfig("Light", false) ? 1.0 : 0.0);
         trace.openMs = animationTime(effect.readConfig("Duration", 1100));
         trace.closeMs = animationTime(effect.readConfig("CloseDuration", 480));
         trace.flipY = effect.readConfig("FlipY", false) ? 1.0 : 0.0;

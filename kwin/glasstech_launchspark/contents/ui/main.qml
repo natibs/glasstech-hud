@@ -8,6 +8,8 @@ import org.kde.plasma.core as PlasmaCore
 
 Item {
     id: root
+    SystemPalette { id: paletteNow }
+    readonly property bool light: KWin.readConfig("Light", paletteNow.window.hslLightness > 0.5)
 
     // must match the trace effect: lead = 25% of its open duration (default 1100 ms)
     readonly property int openMs: KWin.readConfig("Duration", 1100)
@@ -73,21 +75,21 @@ Item {
                         ctx.lineCap = "round";
                         // trail: soft glow, then a bright core
                         const grad = ctx.createLinearGradient(tx, ty, hx, hy);
-                        grad.addColorStop(0, "rgba(95,227,255,0)");
-                        grad.addColorStop(1, "rgba(95,227,255,0.55)");
+                        grad.addColorStop(0, (root.light ? "rgba(183,125,31,0)" : "rgba(95,227,255,0)"));
+                        grad.addColorStop(1, (root.light ? "rgba(183,125,31,0.55)" : "rgba(95,227,255,0.55)"));
                         ctx.strokeStyle = grad; ctx.lineWidth = 7;
                         ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
                         const core = ctx.createLinearGradient(tx, ty, hx, hy);
-                        core.addColorStop(0, "rgba(232,251,255,0)");
-                        core.addColorStop(1, "rgba(232,251,255,0.95)");
+                        core.addColorStop(0, (root.light ? "rgba(255,237,175,0)" : "rgba(232,251,255,0)"));
+                        core.addColorStop(1, (root.light ? "rgba(255,237,175,0.95)" : "rgba(232,251,255,0.95)"));
                         ctx.strokeStyle = core; ctx.lineWidth = 2;
                         ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
                         // head
                         const rg = ctx.createRadialGradient(hx, hy, 0, hx, hy, 22);
-                        rg.addColorStop(0, "rgba(232,251,255,1)");
-                        rg.addColorStop(0.18, "rgba(150,240,255,0.85)");
-                        rg.addColorStop(0.5, "rgba(95,227,255,0.25)");
-                        rg.addColorStop(1, "rgba(95,227,255,0)");
+                        rg.addColorStop(0, (root.light ? "rgba(255,237,175,1)" : "rgba(232,251,255,1)"));
+                        rg.addColorStop(0.18, (root.light ? "rgba(255,202,95,0.85)" : "rgba(150,240,255,0.85)"));
+                        rg.addColorStop(0.5, (root.light ? "rgba(183,125,31,0.25)" : "rgba(95,227,255,0.25)"));
+                        rg.addColorStop(1, (root.light ? "rgba(183,125,31,0)" : "rgba(95,227,255,0)"));
                         ctx.fillStyle = rg;
                         ctx.beginPath(); ctx.arc(hx, hy, 22, 0, 2 * Math.PI); ctx.fill();
                     }

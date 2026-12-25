@@ -8,6 +8,10 @@ import org.kde.plasma.core as PlasmaCore
 
 PlasmoidItem {
     id: root
+    readonly property int hudSlot: 0
+    HudLayout { owner: root }
+    SystemPalette { id: desktopPalette }
+    readonly property bool light: desktopPalette.window.hslLightness > 0.5
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     preferredRepresentation: fullRepresentation
     property date now: new Date()
@@ -28,26 +32,26 @@ PlasmoidItem {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
             ShapePath {   // base ring
-                strokeColor: "#2b5fe3ff"; strokeWidth: 2; fillColor: "transparent"
+                strokeColor: (root.light ? "#2b78500f" : "#2b5fe3ff"); strokeWidth: 2; fillColor: "transparent"
                 PathAngleArc { centerX: face.cx; centerY: face.cy; radiusX: face.r; radiusY: face.r; startAngle: 0; sweepAngle: 360 }
             }
             ShapePath {   // dotted outer orbit
-                strokeColor: "#555fe3ff"; strokeWidth: 1; fillColor: "transparent"
+                strokeColor: (root.light ? "#5578500f" : "#555fe3ff"); strokeWidth: 1; fillColor: "transparent"
                 strokeStyle: ShapePath.DashLine; dashPattern: [1, 5]
                 PathAngleArc { centerX: face.cx; centerY: face.cy; radiusX: face.r * 1.13; radiusY: face.r * 1.13; startAngle: 0; sweepAngle: 360 }
             }
             ShapePath {   // glow under the progress arc
-                strokeColor: "#305fe3ff"; strokeWidth: face.size * 0.05; fillColor: "transparent"; capStyle: ShapePath.RoundCap
+                strokeColor: (root.light ? "#3078500f" : "#305fe3ff"); strokeWidth: face.size * 0.05; fillColor: "transparent"; capStyle: ShapePath.RoundCap
                 PathAngleArc { centerX: face.cx; centerY: face.cy; radiusX: face.r; radiusY: face.r; startAngle: -90; sweepAngle: 360 * face.hourProgress }
             }
             ShapePath {   // progress through the hour
-                strokeColor: "#5fe3ff"; strokeWidth: face.size * 0.016; fillColor: "transparent"; capStyle: ShapePath.RoundCap
+                strokeColor: (root.light ? "#78500f" : "#5fe3ff"); strokeWidth: face.size * 0.016; fillColor: "transparent"; capStyle: ShapePath.RoundCap
                 PathAngleArc { centerX: face.cx; centerY: face.cy; radiusX: face.r; radiusY: face.r; startAngle: -90; sweepAngle: 360 * face.hourProgress }
             }
         }
         // seconds marker orbiting on the dotted ring
         Rectangle {
-            width: face.size * 0.03; height: width; radius: width / 2; color: "#e8fbff"
+            width: face.size * 0.03; height: width; radius: width / 2; color: (root.light ? "#2d2924" : "#e8fbff")
             x: face.cx + Math.cos(face.secRad) * face.r * 1.13 - width / 2
             y: face.cy + Math.sin(face.secRad) * face.r * 1.13 - height / 2
             Behavior on x { enabled: !Motion.reduced && root.now.getSeconds() !== 0; NumberAnimation { duration: 300 } }
@@ -58,20 +62,20 @@ PlasmoidItem {
             spacing: face.size * 0.012
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "LOCAL TIME"; color: "#8c5fe3ff"
+                text: "LOCAL TIME"; color: (root.light ? "#cd78500f" : "#8c5fe3ff")
                 font.pixelSize: face.size * 0.042; font.weight: Font.DemiBold; font.letterSpacing: face.size * 0.014
             }
             Text {
                 id: timeText
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Qt.formatTime(root.now, "HH:mm"); color: "#e8fbff"
+                text: Qt.formatTime(root.now, "HH:mm"); color: (root.light ? "#2d2924" : "#e8fbff")
                 font.pixelSize: face.size * 0.22; font.weight: Font.ExtraLight
                 layer.enabled: true
-                layer.effect: MultiEffect { shadowEnabled: true; shadowColor: "#995fe3ff"; shadowBlur: 0.7; shadowHorizontalOffset: 0; shadowVerticalOffset: 0 }
+                layer.effect: MultiEffect { shadowEnabled: true; shadowColor: (root.light ? "#da78500f" : "#995fe3ff"); shadowBlur: 0.7; shadowHorizontalOffset: 0; shadowVerticalOffset: 0 }
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Qt.formatDate(root.now, "ddd · dd MMM").toUpperCase(); color: "#bf5fe3ff"
+                text: Qt.formatDate(root.now, "ddd · dd MMM").toUpperCase(); color: (root.light ? "#ff78500f" : "#bf5fe3ff")
                 font.pixelSize: face.size * 0.05; font.weight: Font.Medium; font.letterSpacing: face.size * 0.01
             }
         }

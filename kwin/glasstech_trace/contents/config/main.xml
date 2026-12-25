@@ -6,6 +6,7 @@
   <group name="">
     <entry name="Duration" type="UInt"><default>1100</default></entry>
     <entry name="CloseDuration" type="UInt"><default>480</default></entry>
+    <entry name="Light" type="Bool"><default>false</default></entry>
     <entry name="FlipY" type="Bool"><default>false</default></entry>
   </group>
 </kcfg>

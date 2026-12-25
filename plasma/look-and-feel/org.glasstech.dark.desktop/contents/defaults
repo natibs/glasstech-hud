@@ -1,0 +1,11 @@
+[kdeglobals][General]
+ColorScheme=GlassTech
+
+[kdeglobals][Icons]
+Theme=breeze-dark
+
+[kdeglobals][KDE]
+widgetStyle=kvantum
+
+[plasmarc][Theme]
+name=glasstech

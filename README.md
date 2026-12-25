@@ -1,6 +1,6 @@
 # GlassTech — a Raylight-style HUD desktop for KDE Plasma 6
 
-Deep navy, cyan light and glass: a sci-fi heads-up-display look for KDE Plasma 6, with an animated
+Choose the original navy and cyan Dark mode or marble and gold Light mode. Both include an animated
 blueprint wallpaper, a floating HUD taskbar, live HUD widgets, a light-trace window animation, a glass
 window frame with corner brackets and a minimal search launcher. One self-installing wizard sets it all up.
 
@@ -11,6 +11,30 @@ window frame with corner brackets and a minimal search launcher. One self-instal
 | Windows with the GlassTech frame | Launcher: search, settings, power |
 |---|---|
 | ![Window frame](docs/window.jpg) | ![Launcher](docs/launcher.jpg) |
+
+## Appearance in 1.4
+
+Open **GlassTech Appearance** after setup, or run `~/.local/bin/glasstech-mode light` or
+`~/.local/bin/glasstech-mode dark`. The graphical installer offers a live preview.
+In **System Settings → Quick Settings**, choose **GlassTech Light**, **GlassTech Dark** or
+**Automatic** on supported Plasma versions. Automatic uses Plasma's day/night schedule
+and idle preferences. Both packages also appear under **Global Theme**. They contain
+appearance defaults only, so switching does not reset the panel or desktop layout.
+
+Selecting either GlassTech variant in **Colors** or **Plasma Style** also switches the
+desktop. While a GlassTech global theme is active, BreezeLight and BreezeDark color
+schemes select the corresponding variant. To disable synchronization, run
+`systemctl --user disable --now glasstech-mode.path glasstech-style.path`.
+Light uses Breeze with the GlassTech palette and Dark uses Kvantum. Apps with their own
+themes may ignore system colors. Boot and system login artwork stay dark.
+
+The Light wallpaper uses [JPL approximate planetary elements](https://ssd.jpl.nasa.gov/planets/approx_pos.html)
+to estimate heliocentric longitudes locally once per minute. Orbits are projected onto a plane,
+with fixed eccentricities and perihelia, stylized distances and sizes, and decorative moving lights.
+The eight planets follow the actual date. No location or network service is needed.
+The HUD rearranges itself on each desktop during startup, rotation, resizing and scale changes.
+Leave space for the widgets when adding other applets. Very small logical screens may not
+fit all five widgets. The layout targets Plasma 6 desktop containments.
 
 ## Features
 
@@ -30,7 +54,7 @@ window frame with corner brackets and a minimal search launcher. One self-instal
 
 Download `glasstech-setup-<version>.run` from [Releases](../../releases), then, inside a KDE Plasma 6 session:
 
-    bash glasstech-setup-1.3.1.run
+    bash glasstech-setup-1.4.run
 
 On software renderers such as llvmpipe, setup freezes the wallpaper on its first frame
 and skips transitions on the clock, gauges and network bars. Live data still updates.
@@ -47,9 +71,9 @@ From a clone you can run the wizard directly with `bash setup/wizard.sh`, or bui
 
 Wizard options:
 
-    bash glasstech-setup-1.3.1.run --yes         install with the default parts, no questions
-    bash glasstech-setup-1.3.1.run --uninstall   remove GlassTech and restore your previous desktop
-    bash glasstech-setup-1.3.1.run --extract D   just unpack the package into folder D
+    bash glasstech-setup-1.4.run --yes         install with the default parts, no questions
+    bash glasstech-setup-1.4.run --uninstall   remove GlassTech and restore your previous desktop
+    bash glasstech-setup-1.4.run --extract D   just unpack the package into folder D
 
 Afterwards "GlassTech Setup" in the app menu changes parts, updates or removes everything.
 

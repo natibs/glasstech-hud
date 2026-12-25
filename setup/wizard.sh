@@ -5,7 +5,7 @@
 #   wizard.sh --yes        install with the default choices, no questions
 #   wizard.sh --uninstall  remove GlassTech and restore your previous desktop
 set -uo pipefail
-VERSION="1.3.1"
+VERSION="1.4"
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PKG="$(cd "$SELF_DIR/.." && pwd)"                       # the glasstech/ folder
 STATE="$HOME/.local/share/glasstech"; mkdir -p "$STATE"
@@ -318,6 +318,7 @@ Agenda: click Connect in the widget to sign in to Google (read-only).}
 
 Change parts, update or remove GlassTech any time from \"GlassTech Setup\" in the app menu."
 if [ $MODE = kde ] && [ $AUTO = 0 ]; then
+  "$HOME/.local/bin/glasstech-mode" || true
   if kdialog --title "$TITLE" --yes-label "Log out now" --no-label "Later" --yesno "$done_text"; then
     gdbus call --session --dest org.kde.Shutdown --object-path /Shutdown --method org.kde.Shutdown.logout >/dev/null 2>&1 || true
   fi

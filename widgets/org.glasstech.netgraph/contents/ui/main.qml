@@ -9,6 +9,10 @@ import org.kde.ksysguard.sensors as Sensors
 
 PlasmoidItem {
     id: root
+    readonly property int hudSlot: 4
+    HudLayout { owner: root }
+    SystemPalette { id: desktopPalette }
+    readonly property bool light: desktopPalette.window.hslLightness > 0.5
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     preferredRepresentation: fullRepresentation
 
@@ -47,9 +51,9 @@ PlasmoidItem {
         Layout.minimumWidth: 240; Layout.minimumHeight: 120
         Layout.preferredWidth: 330; Layout.preferredHeight: 170
         readonly property real u: Math.min(width / 330, height / 170)
-        readonly property color cy: "#5fe3ff"
-        function cya(a) { return Qt.rgba(0.373, 0.89, 1, a); }
-        function wha(a) { return Qt.rgba(0.804, 0.941, 1, a); }
+        readonly property color cy: (root.light ? "#78500f" : "#5fe3ff")
+        function cya(a) { return (root.light ? Qt.rgba(0.46, 0.30, 0.05, a) : Qt.rgba(0.373, 0.89, 1, a)); }
+        function wha(a) { return root.light ? Qt.rgba(0.15,0.14,0.13,a) : Qt.rgba(0.804, 0.941, 1, a); }
 
         // frame: hairline box with a bright tab on the top edge (same as the wallpaper's readouts)
         Rectangle { anchors.fill: parent; color: "transparent"; border.width: 1; border.color: card.wha(0.25) }

@@ -8,6 +8,10 @@ import org.kde.plasma.plasma5support as P5Support
 // and "Disconnect calendar" in the right-click menu.
 PlasmoidItem {
     id: root
+    readonly property int hudSlot: 3
+    HudLayout { owner: root }
+    SystemPalette { id: desktopPalette }
+    readonly property bool light: desktopPalette.window.hslLightness > 0.5
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     preferredRepresentation: fullRepresentation
 
@@ -81,7 +85,7 @@ PlasmoidItem {
         Text {
             id: head
             x: 20 * card.u; y: 16 * card.u
-            text: "AGENDA  ·  NEXT 7 DAYS"; color: "#b35fe3ff"
+            text: "AGENDA  ·  NEXT 7 DAYS"; color: (root.light ? "#f478500f" : "#b35fe3ff")
             font.pixelSize: 11 * card.u; font.weight: Font.DemiBold; font.letterSpacing: 3 * card.u
         }
 
@@ -98,18 +102,18 @@ PlasmoidItem {
                     Text {
                         x: 12 * card.u; y: 0
                         text: root.dayLabel(modelData.start, modelData.allDay) + "  " + root.timeLabel(modelData)
-                        color: "#a65fe3ff"; font.family: "monospace"; font.pixelSize: 10 * card.u
+                        color: (root.light ? "#e778500f" : "#a65fe3ff"); font.family: "monospace"; font.pixelSize: 10 * card.u
                     }
                     Text {
                         x: 12 * card.u; y: 12 * card.u; width: parent.width - 12 * card.u
                         text: modelData.title; elide: Text.ElideRight
-                        color: "#e8fbff"; font.pixelSize: 13 * card.u
+                        color: (root.light ? "#2d2924" : "#e8fbff"); font.pixelSize: 13 * card.u
                     }
                 }
             }
             Text {
                 visible: root.events.length === 0
-                text: "NOTHING SCHEDULED"; color: "#805fe3ff"; font.pixelSize: 12 * card.u; font.letterSpacing: 2 * card.u
+                text: "NOTHING SCHEDULED"; color: (root.light ? "#c178500f" : "#805fe3ff"); font.pixelSize: 12 * card.u; font.letterSpacing: 2 * card.u
             }
         }
 
@@ -121,7 +125,7 @@ PlasmoidItem {
             visible: root.status !== "ok"
             Text {
                 width: parent.width; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
-                color: "#cfeaf5"; font.pixelSize: 12 * card.u
+                color: (root.light ? "#453a29" : "#cfeaf5"); font.pixelSize: 12 * card.u
                 text: root.status === "waiting" ? "Waiting for you to finish in the browser or dialog…"
                     : root.status === "error" ? "Couldn't load events. " + root.errorText
                     : root.status === "loading" ? "Loading…"
@@ -136,9 +140,9 @@ PlasmoidItem {
                     readonly property bool primary: modelData[1] === "google" || !root.googleAvailable
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: lbl.implicitWidth + 30 * card.u; height: 32 * card.u; radius: 8 * card.u
-                    color: ma.containsMouse ? "#405fe3ff" : (primary ? "#265fe3ff" : "transparent")
-                    border.color: primary ? "#995fe3ff" : "#555fe3ff"; border.width: 1
-                    Text { id: lbl; anchors.centerIn: parent; text: modelData[0]; color: "#e8fbff"; font.pixelSize: 11 * card.u; font.weight: Font.DemiBold; font.letterSpacing: 1.5 * card.u }
+                    color: ma.containsMouse ? (root.light ? "#4078500f" : "#405fe3ff") : (primary ? (root.light ? "#2678500f" : "#265fe3ff") : "transparent")
+                    border.color: primary ? (root.light ? "#da78500f" : "#995fe3ff") : (root.light ? "#5578500f" : "#555fe3ff"); border.width: 1
+                    Text { id: lbl; anchors.centerIn: parent; text: modelData[0]; color: (root.light ? "#2d2924" : "#e8fbff"); font.pixelSize: 11 * card.u; font.weight: Font.DemiBold; font.letterSpacing: 1.5 * card.u }
                     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                 onClicked: modelData[1] === "google" ? root.connectGoogle() : root.useLink() }
                 }
@@ -146,7 +150,7 @@ PlasmoidItem {
             Text {
                 visible: root.status === "not_connected" && root.googleAvailable
                 width: parent.width; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
-                color: "#805fe3ff"; font.pixelSize: 10 * card.u
+                color: (root.light ? "#c178500f" : "#805fe3ff"); font.pixelSize: 10 * card.u
                 text: "A link works with Google, Outlook, Apple and Nextcloud calendars — no sign-in."
             }
         }

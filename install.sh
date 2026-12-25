@@ -98,6 +98,9 @@ for w in "$HERE"/widgets/*/; do
   else kpackagetool6 -t Plasma/Applet -i "$w" >/dev/null; fi
 done
 
+for id in clockring sysgauges infocard agenda netgraph; do
+  cp "$HERE/layout/HudLayout.qml" "$DATA/plasma/plasmoids/org.glasstech.$id/contents/ui/"
+done
 . "$HERE/setup/motion.sh"
 gt_configure_motion "$DATA"
 
@@ -119,7 +122,9 @@ say "Installing icons"
 mkdir -p "$DATA/icons/hicolor/scalable/apps"; cp "$HERE/icons/glasstech-launcher.svg" "$DATA/icons/hicolor/scalable/apps/"
 
 # ---------- apply ----------
+bash "$HERE/setup/modes.sh"
 say "Applying"
+"$HOME/.local/bin/glasstech-mode" dark
 $KW --file kdeglobals --group KDE --key widgetStyle kvantum
 $KW --file kdeglobals --group General --key AccentColor "95,227,255"
 $KW --file kdeglobals --group Icons --key Theme breeze-dark

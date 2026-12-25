@@ -1,0 +1,11 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Id": "org.glasstech.dark.desktop",
+        "Name": "GlassTech Dark",
+        "Description": "GlassTech HUD · Dark appearance",
+        "Authors": [{"Name": "GlassTech"}],
+        "License": "MIT",
+        "Version": "1.4"
+    }
+}

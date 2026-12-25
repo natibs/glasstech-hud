@@ -15,8 +15,9 @@ uniform float lead;       // share of the timeline reserved for the incoming spa
 in vec2 texcoord0;
 out vec4 fragColor;
 
-const vec3 CYAN  = vec3(0.373, 0.890, 1.000);
-const vec3 WHITE = vec3(0.910, 0.984, 1.000);
+uniform float lightMode;
+#define CYAN mix(vec3(0.373,0.890,1.000),vec3(0.72,0.47,0.095),lightMode)
+#define WHITE mix(vec3(0.910,0.984,1.000),vec3(1.0,0.88,0.53),lightMode)
 
 float seg(float t, float a, float b) { return clamp((t - a) / (b - a), 0.0, 1.0); }
 float eio(float x) { return x < 0.5 ? 4.0 * x * x * x : 1.0 - pow(-2.0 * x + 2.0, 3.0) / 2.0; }
