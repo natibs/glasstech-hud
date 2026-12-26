@@ -43,6 +43,7 @@ PlasmoidItem {
         if (action === "restart") session.requestReboot(skip);
         else if (action === "shutdown") session.requestShutdown(skip);
         else if (action === "hibernate") session.hibernate();
+        else if (action === "logout") session.requestLogout(Sessions.SessionManagement.ConfirmationMode.ForcePrompt);
     }
 
     compactRepresentation: MouseArea {
@@ -394,6 +395,8 @@ PlasmoidItem {
                         PowerItem { label: "Shut down"; icon: "system-shutdown"; onActivated: root.power("shutdown") }
                         PowerItem { label: "Hibernate"; icon: "system-suspend-hibernate"; enabled: session.canHibernate
                                     onActivated: root.power("hibernate") }
+                        PowerItem { label: "Log off"; icon: "system-log-out"; enabled: session.canLogout
+                                    onActivated: root.power("logout") }
                     }
                 }
             }

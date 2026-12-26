@@ -10,6 +10,57 @@ Timer {
                 return p
         return null
     }
+    // Folder View and the applet containers are siblings. Keep the native
+    // icon grid above the HUD, but leave empty cells over widgets to Plasma.
+    readonly property var icons: grid?.eventManagerToFilter ?? null
+    readonly property var folder: {
+        for (let p=icons; p; p=p.parent)
+            if (p.parent === grid) return p
+        return null
+    }
+    readonly property var container: {
+        for (let p=owner; p; p=p.parent)
+            if (p.parent === grid) return p
+        return null
+    }
+    readonly property bool layering: !!folder && !!container && !grid.editMode
+        && typeof icons.itemAt === "function" && !!icons.contentItem
+    readonly property bool primary: layering && Array.from(grid.children).find(
+        c => c.applet?.hudSlot !== undefined) === container
+    property Binding behind: Binding {
+        target: watcher.container
+        property: "z"
+        when: watcher.layering
+        value: (watcher.folder?.z ?? 0) - 1
+    }
+    property QtObject hitTest: QtObject {
+        function contains(pos: point): bool {
+            const layer = watcher.folder
+            if (!layer || !watcher.layering) return true
+            for (const c of watcher.grid.children) {
+                if (!c.visible || c.applet?.hudSlot === undefined) continue
+                if (!c.contains(c.mapFromItem(layer, pos))) continue
+                const view = watcher.icons
+                const pt = view.contentItem.mapFromItem(layer, pos)
+                const tile = view.itemAt(pt.x, pt.y)
+                return !!tile && !tile.blank && tile.contains(tile.mapFromItem(layer, pos))
+            }
+            return true
+        }
+    }
+    // Clip makes Qt test the mask before dispatching to child mouse areas.
+    property Binding clipLayer: Binding {
+        target: watcher.folder
+        property: "clip"
+        when: watcher.primary
+        value: true
+    }
+    property Binding routeIcons: Binding {
+        target: watcher.folder
+        property: "containmentMask"
+        when: watcher.primary
+        value: watcher.hitTest
+    }
     readonly property int availableWidth: grid ? grid.width : 0
     readonly property int availableHeight: grid ? grid.height : 0
     onAvailableWidthChanged: restart()
