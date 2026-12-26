@@ -30,7 +30,7 @@ slider_width=6
 slider_handle_width=16
 slider_handle_length=16
 check_size=16
-toolbar_icon_size=16
+toolbar_icon_size=22
 animate_states=true
 transient_groove=false
 transient_scrollbar=true
@@ -191,8 +191,8 @@ frame.top=2
 frame.bottom=2
 frame.left=2
 frame.right=2
-text.margin.top=2
-text.margin.bottom=2
+text.margin.top=5
+text.margin.bottom=5
 
 [SizeGrip]
 inherits=PanelButtonCommand
@@ -248,13 +248,13 @@ inherits=PanelButtonCommand
 text.margin=1
 text.margin.top=1
 text.margin.bottom=1
-text.margin.left=1
-text.margin.right=1
+text.margin.left=5
+text.margin.right=5
 frame.element=itemview
 interior.element=itemview
 frame.top=1
 frame.bottom=1
-frame.left=1
+frame.left=3
 frame.right=1
 
 [Splitter]

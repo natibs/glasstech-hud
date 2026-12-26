@@ -12,7 +12,15 @@ window frame with corner brackets and a minimal search launcher. One self-instal
 |---|---|
 | ![Window frame](docs/window.jpg) | ![Launcher](docs/launcher.jpg) |
 
-## Appearance in 1.4
+## Dolphin and icons in 1.5
+
+GlassTech adds cyan and gold icons for folders, files and common actions across KDE.
+Other icons come from Breeze. Dolphin uses a compact grid, two-line labels and matching
+Places and toolbar sizes. Clear the Dolphin option in setup or run `bash install.sh --keep-dolphin`
+to keep your view preferences. Uninstall restores settings you have not changed since setup.
+Reopen applications if they cache the old icons.
+
+## Appearance
 
 Open **GlassTech Appearance** after setup, or run `~/.local/bin/glasstech-mode light` or
 `~/.local/bin/glasstech-mode dark`. The graphical installer offers a live preview.
@@ -54,7 +62,7 @@ fit all five widgets. The layout targets Plasma 6 desktop containments.
 
 Download `glasstech-setup-<version>.run` from [Releases](../../releases), then, inside a KDE Plasma 6 session:
 
-    bash glasstech-setup-1.4.run
+    bash glasstech-setup-1.5.run
 
 On software renderers such as llvmpipe, setup freezes the wallpaper on its first frame
 and skips transitions on the clock, gauges and network bars. Live data still updates.
@@ -71,9 +79,9 @@ From a clone you can run the wizard directly with `bash setup/wizard.sh`, or bui
 
 Wizard options:
 
-    bash glasstech-setup-1.4.run --yes         install with the default parts, no questions
-    bash glasstech-setup-1.4.run --uninstall   remove GlassTech and restore your previous desktop
-    bash glasstech-setup-1.4.run --extract D   just unpack the package into folder D
+    bash glasstech-setup-1.5.run --yes         install with the default parts, no questions
+    bash glasstech-setup-1.5.run --uninstall   remove GlassTech and restore your previous desktop
+    bash glasstech-setup-1.5.run --extract D   just unpack the package into folder D
 
 Afterwards "GlassTech Setup" in the app menu changes parts, updates or removes everything.
 

@@ -2,7 +2,7 @@
 ColorScheme=GlassTech
 
 [kdeglobals][Icons]
-Theme=breeze-dark
+Theme=GlassTechDark
 
 [kdeglobals][KDE]
 widgetStyle=kvantum

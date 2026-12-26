@@ -69,7 +69,7 @@ def apply(mode):
             sp.run(args + ['--apply',package],check=True)
         light = mode=='light'
         theme = 'GlassTechLight' if light else 'GlassTech'
-        icon = 'breeze' if light else 'breeze-dark'
+        icon = 'GlassTechLight' if light else 'GlassTechDark'
         frame = '__aurorae__svg__'
         decoration = read('kwinrc','org.kde.kdecoration2','theme')
         settings = [
@@ -90,10 +90,27 @@ def apply(mode):
         if current()!=theme:
             sp.run(['plasma-apply-colorscheme',theme],check=True)
             changed=True
+        # Plasma may have built the selection palette using the previous mode's accent.
+        accent = '150,103,21' if light else '95,227,255'
+        if read('kdeglobals','Colors:Selection','DecorationFocus') != accent:
+            sp.run(['plasma-apply-colorscheme','-a','#966715' if light else '#5fe3ff',theme],check=True)
+            changed=True
         if read('plasmarc','Theme','name')!=theme.lower():
             sp.run(['plasma-apply-desktoptheme',theme.lower()],check=True)
             changed=True
         if changed:
+            # Kvantum can cache the previous light brushes in open Qt windows.
+            # Let Breeze load the completed dark palette before restoring Kvantum.
+            if not light:
+                write('kdeglobals','KDE','widgetStyle','Breeze')
+                try:
+                    for event in (2, 0):
+                        sp.run(['dbus-send','--session','--type=signal','/KGlobalSettings',
+                                'org.kde.KGlobalSettings.notifyChange',f'int32:{event}','int32:0'])
+                    import time
+                    time.sleep(0.2)
+                finally:
+                    write('kdeglobals','KDE','widgetStyle','kvantum')
             sp.run(['gdbus','call','--session','--dest','org.kde.KWin','--object-path','/KWin',
                     '--method','org.kde.KWin.reconfigure'],check=True)
             refresh_animation()
@@ -119,7 +136,7 @@ def chooser():
     layout=QVBoxLayout(dialog)
     layout.setContentsMargins(26,24,26,22)
     layout.setSpacing(16)
-    layout.addWidget(QLabel('G L A S S T E C H     /     1.4'))
+    layout.addWidget(QLabel('G L A S S T E C H     /     1.5'))
     layout.addWidget(QLabel('<h2>Choose your appearance</h2>'))
     class ModeSwitch(QCheckBox):
         def __init__(self):

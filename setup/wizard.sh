@@ -5,7 +5,7 @@
 #   wizard.sh --yes        install with the default choices, no questions
 #   wizard.sh --uninstall  remove GlassTech and restore your previous desktop
 set -uo pipefail
-VERSION="1.4"
+VERSION="1.5"
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PKG="$(cd "$SELF_DIR/.." && pwd)"                       # the glasstech/ folder
 STATE="$HOME/.local/share/glasstech"; mkdir -p "$STATE"
@@ -193,6 +193,7 @@ SYSLABEL="Login screen + boot animation (system-wide, asks for your password)"
 CHOICE=$( {
   opt taskbar "HUD taskbar + launcher (replaces your bottom panel)" yes "" on
   opt widgets "Desktop widgets: clock, system gauges, weather, agenda, network" yes "" on
+  opt dolphin "Dolphin: larger icons, sidebar, toolbar and status bar" yes "" on
   opt frame "Window frame: cyan outline, corner brackets, glow" "$GT_OK_FRAME" "$GT_WHY_FRAME" on
   opt trace "Light-trace animation when windows open and close" "$GT_OK_TRACE" "$GT_WHY_TRACE" on
   opt glass "Frosted see-through windows (builds a KWin plugin, takes ~5 min)" "$GT_OK_GLASS" "$GT_WHY_GLASS" off
@@ -227,8 +228,9 @@ fi
 # confirm
 summary="Ready to install GlassTech $VERSION:
   • Core theme"
-for t in taskbar widgets frame trace glass system; do has $t && case $t in
+for t in taskbar widgets dolphin frame trace glass system; do has $t && case $t in
   taskbar) summary+=$'\n  • HUD taskbar + launcher' ;; widgets) summary+=$'\n  • Desktop widgets'"${CITY:+ (weather: $CITY)}" ;;
+  dolphin) summary+=$'\n  • Dolphin layout and toolbar' ;;
   frame) summary+=$'\n  • Window frame' ;; trace) summary+=$'\n  • Light-trace animation' ;;
   glass) summary+=$'\n  • Frosted windows (plugin build)' ;; system) summary+=$'\n  • Login screen + boot animation' ;; esac; done
 yesno "$summary
@@ -259,6 +261,7 @@ fi
 FLAGS=()
 has taskbar || FLAGS+=(--keep-panel)
 has widgets || FLAGS+=(--no-widgets)
+has dolphin || FLAGS+=(--keep-dolphin)
 has frame   || FLAGS+=(--no-frame)
 has trace   || FLAGS+=(--no-trace)
 has glass   && FLAGS+=(--glass-windows)

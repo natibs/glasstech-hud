@@ -2,7 +2,7 @@
 ColorScheme=GlassTechLight
 
 [kdeglobals][Icons]
-Theme=breeze
+Theme=GlassTechLight
 
 [kdeglobals][KDE]
 widgetStyle=Breeze

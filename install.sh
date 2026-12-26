@@ -3,17 +3,19 @@
 # Installs: color scheme, animated + still wallpapers, Kvantum glass theme, Plasma glass style.
 # Safe to run again (it updates in place). Backs up your current settings first; see uninstall.sh.
 set -euo pipefail
-GLASS_WINDOWS=0; KEEP_PANEL=0; NO_WIDGETS=0; SYSTEM=0; NO_TRACE=0; NO_FRAME=0
+GLASS_WINDOWS=0; KEEP_PANEL=0; NO_WIDGETS=0; SYSTEM=0; NO_TRACE=0; NO_FRAME=0; KEEP_DOLPHIN=0
 for a in "$@"; do case "$a" in
   --glass-windows) GLASS_WINDOWS=1 ;;
   --keep-panel) KEEP_PANEL=1 ;;
+  --keep-dolphin) KEEP_DOLPHIN=1 ;;
   --no-widgets) NO_WIDGETS=1 ;;
   --system) SYSTEM=1 ;;
   --no-trace) NO_TRACE=1 ;;
   --no-frame) NO_FRAME=1 ;;
-  -h|--help) echo "Usage: install.sh [--glass-windows] [--keep-panel] [--no-widgets] [--no-trace] [--no-frame] [--system]"
+  -h|--help) echo "Usage: install.sh [--glass-windows] [--keep-panel] [--keep-dolphin] [--no-widgets] [--no-trace] [--no-frame] [--system]"
              echo "  --glass-windows  optional frosted (see-through, blurred) app windows"
              echo "  --keep-panel     keep your current taskbar layout (only restyle it)"
+             echo "  --keep-dolphin   preserve Dolphin view settings"
              echo "  --no-widgets     don't place the HUD widgets (clock ring, gauges, info card) on the desktop"
              echo "  --no-frame       keep your current window title bars (skip the GlassTech frame)"
              echo "  --no-trace       keep the stock window open/close animation (skip the light trace)"
@@ -119,6 +121,11 @@ if ! command -v secret-tool >/dev/null; then
 fi
 
 say "Installing icons"
+python3 "$HERE/setup/icons.py"
+if [ "$KEEP_DOLPHIN" = 0 ] && command -v dolphin >/dev/null; then
+  say "Configuring Dolphin"
+  bash "$HERE/setup/dolphin.sh" install
+fi
 mkdir -p "$DATA/icons/hicolor/scalable/apps"; cp "$HERE/icons/glasstech-launcher.svg" "$DATA/icons/hicolor/scalable/apps/"
 
 # ---------- apply ----------
@@ -127,7 +134,7 @@ say "Applying"
 "$HOME/.local/bin/glasstech-mode" dark
 $KW --file kdeglobals --group KDE --key widgetStyle kvantum
 $KW --file kdeglobals --group General --key AccentColor "95,227,255"
-$KW --file kdeglobals --group Icons --key Theme breeze-dark
+$KW --file kdeglobals --group Icons --key Theme GlassTechDark
 plasma-apply-colorscheme GlassTech >/dev/null || true
 plasma-apply-desktoptheme glasstech >/dev/null || true
 $KW --file kscreenlockerrc --group Greeter --key WallpaperPlugin org.glasstech.animated   # lock screen

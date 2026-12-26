@@ -8,6 +8,7 @@ src = Path(__file__).resolve().parents[1]
 gold = '835916'
 ink = '302d29'
 colors = {
+    '0b1e2d':'eee7da','14647f':'865e20',
     '081420':'f5f3ee','04101c':'fffdf8','06101b':'fffefa','0a1826':'ece9e3',
     '0e2234':'ebe7de','0c1c2c':'ebe7df','12283c':'e3ded4','050f19':'faf8f3',
     '5fe3ff':gold,'e8fbff':ink,'def6ff':ink,'80a8bc':'665f54','6f8fa0':'776f63',

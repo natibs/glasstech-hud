@@ -13,6 +13,7 @@ remove_glass(){
 }
 if [ "${1:-}" = "--glass-windows-only" ]; then remove_glass; echo "[glasstech] Frosted windows turned off (the compiled plugin stays installed; remove with: sudo make -C ~/.local/share/glasstech/src/better-blur-dx/build uninstall)"; exit 0; fi
 DATA="$HOME/.local/share"; CONF="$HOME/.config"
+bash "$(dirname "$0")/setup/dolphin.sh" restore
 systemctl --user disable --now glasstech-{mode,style}.path 2>/dev/null || true
 systemctl --user stop glasstech-{mode,style}.service 2>/dev/null || true
 rm -f "$CONF"/systemd/user/glasstech-{mode,style}.{path,service} "$HOME/.local/bin/glasstech-mode" "$DATA/applications/glasstech-mode.desktop" "$DATA/color-schemes/GlassTechLight.colors"
@@ -56,4 +57,5 @@ gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell --met
 rm -f "$HOME/.local/bin/glasstech-gcal" "$HOME/.config/glasstech/gcal-client.json" "$HOME/.config/glasstech/gcal-storage-file" "$HOME/.local/share/glasstech/gcal-client.default.json"
 for id in org.glasstech.clockring org.glasstech.sysgauges org.glasstech.infocard org.glasstech.agenda org.glasstech.launcher org.glasstech.netgraph; do kpackagetool6 -t Plasma/Applet -r $id >/dev/null 2>&1 || true; done
 rm -rf "$DATA/wallpapers/GlassTech" "$DATA/plasma/desktoptheme/glasstech" "$CONF/Kvantum/GlassTech" "$DATA/color-schemes/GlassTech.colors"
+rm -rf "$DATA/icons/GlassTechDark" "$DATA/icons/GlassTechLight"
 say "Removed. Log out and back in to fully reset open apps."
