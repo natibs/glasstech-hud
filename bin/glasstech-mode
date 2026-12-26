@@ -136,7 +136,7 @@ def chooser():
     layout=QVBoxLayout(dialog)
     layout.setContentsMargins(26,24,26,22)
     layout.setSpacing(16)
-    layout.addWidget(QLabel('G L A S S T E C H     /     1.5'))
+    layout.addWidget(QLabel('G L A S S T E C H     /     1.5.1'))
     layout.addWidget(QLabel('<h2>Choose your appearance</h2>'))
     class ModeSwitch(QCheckBox):
         def __init__(self):

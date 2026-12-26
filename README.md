@@ -20,6 +20,9 @@ Places and toolbar sizes. Clear the Dolphin option in setup or run `bash install
 to keep your view preferences. Uninstall restores settings you have not changed since setup.
 Reopen applications if they cache the old icons.
 
+In 1.5.1, desktop icons stay above GlassTech widgets and respond to clicks even where they
+overlap. Empty areas still reach the widgets. The launcher power menu adds **Log off**.
+
 ## Appearance
 
 Open **GlassTech Appearance** after setup, or run `~/.local/bin/glasstech-mode light` or
@@ -62,7 +65,7 @@ fit all five widgets. The layout targets Plasma 6 desktop containments.
 
 Download `glasstech-setup-<version>.run` from [Releases](../../releases), then, inside a KDE Plasma 6 session:
 
-    bash glasstech-setup-1.5.run
+    bash glasstech-setup-1.5.1.run
 
 On software renderers such as llvmpipe, setup freezes the wallpaper on its first frame
 and skips transitions on the clock, gauges and network bars. Live data still updates.
@@ -79,9 +82,9 @@ From a clone you can run the wizard directly with `bash setup/wizard.sh`, or bui
 
 Wizard options:
 
-    bash glasstech-setup-1.5.run --yes         install with the default parts, no questions
-    bash glasstech-setup-1.5.run --uninstall   remove GlassTech and restore your previous desktop
-    bash glasstech-setup-1.5.run --extract D   just unpack the package into folder D
+    bash glasstech-setup-1.5.1.run --yes         install with the default parts, no questions
+    bash glasstech-setup-1.5.1.run --uninstall   remove GlassTech and restore your previous desktop
+    bash glasstech-setup-1.5.1.run --extract D   just unpack the package into folder D
 
 Afterwards "GlassTech Setup" in the app menu changes parts, updates or removes everything.
 
